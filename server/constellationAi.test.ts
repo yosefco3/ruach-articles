@@ -12,7 +12,8 @@ const at = (
 
 const request: InterpretationRequest = {
   spreadId: "lineage",
-  size: { width: 390, height: 620 },
+  sizeBefore: { width: 390, height: 620 },
+  sizeAfter: { width: 390, height: 620 },
   before: [
     at(1, "self", 0.5, 0.9),
     at(2, "mother", 0.5, 0.1, 180),

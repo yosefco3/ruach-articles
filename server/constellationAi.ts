@@ -6,6 +6,7 @@ import {
   type InterpretationRequest,
   type Placement,
   type SentFigure,
+  type Size,
 } from "@shared/constellation";
 import { generateText } from "./_core/aiProvider";
 
@@ -39,8 +40,8 @@ export function buildConstellationPrompt(
   const after = request.after.map(toPlacement);
   const nameOf = namer(request);
   const spread = getSpread(request.spreadId);
-  const facts = (placed: Placement[]) => {
-    const seen = describeTable(placed, request.size);
+  const facts = (placed: Placement[], size: Size) => {
+    const seen = describeTable(placed, size);
     // מי שלא פונה לאף אחד: בלי לומר את זה, המודל כותב שחסר לו מידע
     const gazing = seen.flatMap(f =>
       f.type === "looksAt" ? [f.from] : f.type === "mutual" ? [f.a, f.b] : []
@@ -84,13 +85,13 @@ export function buildConstellationPrompt(
     `הפריסה: ${spread?.title ?? "חופשית"}.`,
     ``,
     `מה רואים בהנחה הראשונה:`,
-    ...facts(before),
+    ...facts(before, request.sizeBefore),
     ``,
     `מה השתנה אחר כך:`,
     ...(changes.length ? changes : ["- שום דמות לא זזה."]),
     ``,
     `מה רואים בסוף:`,
-    ...facts(after),
+    ...facts(after, request.sizeAfter),
     ``,
     `לכל דמות נשלף באקראי קלף אחד:`,
     ...(cards.length ? cards : ["- לא נשלפו קלפים."]),

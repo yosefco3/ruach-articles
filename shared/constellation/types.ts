@@ -70,6 +70,7 @@ export interface ConstellationSession {
   intention: string;
   table: TableState; // השולחן כמו שהוא עכשיו, כולל הדמויות שעוד מחכות
   tableSize: Size | null; // גודל השולחן במסך: המרחקים והזוויות מחושבים לפיו
+  adjustedSize?: Size; // גודל השולחן בתיקון, שבו ההוראה תופסת שורה והשולחן נמוך יותר
   initialLayout: Placement[]; // כמו שהונח, לפני התיקון
   finalLayout: Placement[]; // ריק עד סוף התיקון
   sentenceCardIds: string[];

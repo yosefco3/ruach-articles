@@ -1,6 +1,11 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import { getCard, getSpread, type CardGroup } from "@shared/constellation";
+import {
+  MAX_SENT_FIGURES,
+  getCard,
+  getSpread,
+  type CardGroup,
+} from "@shared/constellation";
 import { router, protectedProcedure } from "../_core/trpc";
 import { getJob, startJob } from "../_core/jobs";
 import type { RouterDeps } from "./context";
@@ -14,12 +19,23 @@ const cardOf = (group: CardGroup) =>
 // strict: שם, הערה או כוונה שנשלחו בטעות נדחים ולא נבלעים בשקט
 const figureSchema = z
   .object({
-    n: z.number().int().min(1).max(99),
+    n: z
+      .number()
+      .int()
+      .min(1)
+      .max(2 * MAX_SENT_FIGURES),
     cardId: cardOf("figure"),
     x: z.number().min(0).max(1),
     y: z.number().min(0).max(1),
     rotation: z.number().min(0).max(360),
     movementCardId: cardOf("movement").optional(),
+  })
+  .strict();
+
+const sizeSchema = z
+  .object({
+    width: z.number().int().min(100).max(10_000),
+    height: z.number().int().min(100).max(10_000),
   })
   .strict();
 
@@ -29,18 +45,17 @@ const requestSchema = z
       .string()
       .max(64)
       .refine(id => !!getSpread(id), "UNKNOWN_SPREAD"),
-    size: z
-      .object({
-        width: z.number().int().min(100).max(10_000),
-        height: z.number().int().min(100).max(10_000),
-      })
-      .strict(),
-    before: z.array(figureSchema).min(1).max(40),
-    after: z.array(figureSchema).min(1).max(40),
+    sizeBefore: sizeSchema,
+    sizeAfter: sizeSchema,
+    before: z.array(figureSchema).min(1).max(MAX_SENT_FIGURES),
+    after: z.array(figureSchema).min(1).max(MAX_SENT_FIGURES),
     sentenceCardId: cardOf("sentence").optional(),
     resourceCardId: cardOf("resource").optional(),
   })
   .strict();
+
+// פירוש אחד בכל פעם למשתמש: כמה בקשות יחד היו עוברות את בדיקת המכסה לפני שאחת מהן נספרה
+const running = new Set<number>();
 
 type InterpretJobResult = { interpretation: string; remaining: number | null };
 
@@ -60,39 +75,52 @@ export const createConstellationRouter = (deps: RouterDeps) =>
         const userId = ctx.user.dbId;
         const counted = ctx.user.role !== "admin";
         const limit = deps.constellationAiMonthlyLimit;
-        if (
-          counted &&
-          (await deps.db.getConstellationMonthlyUsage(userId)) >= limit
-        ) {
-          throw new TRPCError({ code: "FORBIDDEN", message: "QUOTA_EXCEEDED" });
+        if (running.has(userId))
+          throw new TRPCError({
+            code: "TOO_MANY_REQUESTS",
+            message: "ALREADY_RUNNING",
+          });
+        running.add(userId);
+        try {
+          if (
+            counted &&
+            (await deps.db.getConstellationMonthlyUsage(userId)) >= limit
+          )
+            throw new TRPCError({
+              code: "FORBIDDEN",
+              message: "QUOTA_EXCEEDED",
+            });
+        } catch (err) {
+          running.delete(userId);
+          throw err;
         }
         const t0 = Date.now();
-        const jobId = startJob(
-          userId,
-          async (): Promise<InterpretJobResult> => {
-            let interpretation: string;
-            try {
-              interpretation =
-                await deps.generateConstellationInterpretation(input);
-            } catch (err) {
-              console.error(
-                `[constellation] interpret failed after ${Date.now() - t0}ms:`,
-                err instanceof Error ? err.message : err
-              );
-              throw err;
-            }
-            console.log(
-              `[constellation] interpret ok (${input.after.length} figures) in ${Date.now() - t0}ms`
+        const run = async (): Promise<InterpretJobResult> => {
+          let interpretation: string;
+          try {
+            interpretation =
+              await deps.generateConstellationInterpretation(input);
+          } catch (err) {
+            console.error(
+              `[constellation] interpret failed after ${Date.now() - t0}ms:`,
+              err instanceof Error ? err.message : err
             );
-            // נספר רק פירוש שהצליח
-            const used = counted
-              ? await deps.db.incrementConstellationMonthlyUsage(userId)
-              : 0;
-            return {
-              interpretation,
-              remaining: counted ? Math.max(0, limit - used) : null,
-            };
+            throw err;
           }
+          console.log(
+            `[constellation] interpret ok (${input.after.length} figures) in ${Date.now() - t0}ms`
+          );
+          // נספר רק פירוש שהצליח
+          const used = counted
+            ? await deps.db.incrementConstellationMonthlyUsage(userId)
+            : 0;
+          return {
+            interpretation,
+            remaining: counted ? Math.max(0, limit - used) : null,
+          };
+        };
+        const jobId = startJob(userId, () =>
+          run().finally(() => running.delete(userId))
         );
         return { jobId };
       }),

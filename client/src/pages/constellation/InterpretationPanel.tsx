@@ -11,6 +11,10 @@ import { useTarotJob } from "@/components/tarot/useTarotJob";
 import { getLoginUrl } from "@/const";
 import { trpc } from "@/lib/trpc";
 
+/** Markdown בלבד: תגית HTML שהמודל כתב מוצגת כטקסט ולא רצה בעמוד. */
+const toHtml = (text: string) =>
+  marked.parse(text.replace(/</g, "&lt;")) as string;
+
 /** הכניסה עם Google יוצאת מהאתר; בחזרה הפרמטר פותח שוב את הסשן שהסתיים. */
 export const FINISHED_PATH = "/constellation/session?done=1";
 
@@ -61,14 +65,16 @@ export function InterpretationPanel({
         <>
           <div
             className="cst-ai-text"
-            dangerouslySetInnerHTML={{ __html: marked.parse(text) as string }}
+            dangerouslySetInnerHTML={{ __html: toHtml(text) }}
           />
           <p className="cst-note">
             הפירוש נכתב בבינה מלאכותית. הוא נשמר עם הסשן, במכשיר הזה.
           </p>
         </>
       ) : job.pending ? (
-        <p className="cst-note">הפירוש נכתב. זה לוקח דקה או שתיים.</p>
+        <p className="cst-note">
+          הפירוש נכתב. זה לוקח דקה או שתיים, וכדאי להשאיר את העמוד פתוח.
+        </p>
       ) : (
         <>
           <p className="cst-note">
@@ -79,7 +85,8 @@ export function InterpretationPanel({
           {loading ? null : !isAuthenticated ? (
             <>
               <p className="cst-note">
-                כדי לקבל פירוש נכנסים עם חשבון Google. הסשן יחכה לך כאן.
+                כדי לקבל פירוש נכנסים עם חשבון Google. האתר מקבל ממנו שם, כתובת
+                דוא"ל ותמונת פרופיל. הסשן יחכה לך כאן.
               </p>
               <a className="cst-hold" href={getLoginUrl(FINISHED_PATH)}>
                 כניסה עם Google

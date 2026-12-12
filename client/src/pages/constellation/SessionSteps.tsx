@@ -306,12 +306,16 @@ export function SavedStep({
       <div className="cst-pair">
         {(
           [
-            ["לפני", session.initialLayout],
-            ["אחרי", session.finalLayout],
+            ["לפני", session.initialLayout, session.tableSize],
+            [
+              "אחרי",
+              session.finalLayout,
+              session.adjustedSize ?? session.tableSize,
+            ],
           ] as const
-        ).map(([label, placed]) => (
+        ).map(([label, placed, size]) => (
           <figure key={label}>
-            <MiniTable placed={placed} size={session.tableSize} label={label} />
+            <MiniTable placed={placed} size={size} label={label} />
             <figcaption>{label}</figcaption>
           </figure>
         ))}

@@ -133,15 +133,17 @@ export default function ConstellationSession() {
                   return table === s.table ? s : { ...s, table };
                 })
               }
-              // הגודל של ההצבה: בתיקון ההוראה תופסת שורה, והשולחן נמוך יותר
               onSize={size =>
-                update(s =>
-                  s.step !== "placing" ||
-                  (s.tableSize?.width === size.width &&
-                    s.tableSize.height === size.height)
+                update(s => {
+                  const key =
+                    s.step === "placing" ? "tableSize" : "adjustedSize";
+                  return !size.width ||
+                    !size.height ||
+                    (s[key]?.width === size.width &&
+                      s[key]?.height === size.height)
                     ? s
-                    : { ...s, tableSize: size }
-                )
+                    : { ...s, [key]: size };
+                })
               }
               spread={spread}
               guide={step === "placing" ? spread.guidance.placing : ""}

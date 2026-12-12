@@ -5,7 +5,8 @@ import { adminCtx, makeCaller, publicCtx, userCtx } from "../test-helpers/trpc";
 const figure = { n: 1, cardId: "self", x: 0.5, y: 0.5, rotation: 0 };
 const request = {
   spreadId: "lineage",
-  size: { width: 390, height: 620 },
+  sizeBefore: { width: 390, height: 620 },
+  sizeAfter: { width: 390, height: 620 },
   before: [figure],
   after: [{ ...figure, movementCardId: "entanglement" }],
 };
@@ -79,6 +80,29 @@ describe("constellation.interpret", () => {
       limit: 5,
       remaining: 0,
     });
+  });
+
+  it("runs one interpretation at a time, then frees the user", async () => {
+    let release = (_: string) => {};
+    const { caller, generateConstellationInterpretation } = makeCaller(
+      userCtx(),
+      counting(4),
+      {
+        generateConstellationInterpretation: () =>
+          new Promise<string>(r => (release = r)),
+      }
+    );
+    const results = await Promise.allSettled(
+      [1, 2, 3].map(() => caller.constellation.interpret(request))
+    );
+    const started = results.filter(r => r.status === "fulfilled");
+    expect(started).toHaveLength(1);
+    expect(generateConstellationInterpretation).toHaveBeenCalledOnce();
+    release("פירוש");
+    await finish(caller, started[0].value.jobId);
+    const again = await caller.constellation.interpret(request);
+    release("פירוש");
+    await finish(caller, again.jobId);
   });
 
   it("does not count a failure, or an admin", async () => {

@@ -28,6 +28,7 @@ function privateSession(): ConstellationSession {
   while (s.step !== "saved") s = goNext(s);
   return {
     ...s,
+    adjustedSize: { width: 390, height: 540 },
     notes: "סוד-סיכום",
     lateNotes: [{ at: 1, text: "סוד-מאוחר" }],
     aiInterpretation: "סוד-פירוש",
@@ -53,7 +54,8 @@ describe("interpretationRequest", () => {
       "before",
       "resourceCardId",
       "sentenceCardId",
-      "size",
+      "sizeAfter",
+      "sizeBefore",
       "spreadId",
     ]);
     for (const figure of [...request.before, ...request.after])
@@ -64,8 +66,33 @@ describe("interpretationRequest", () => {
       ).toEqual(["cardId", "n", "rotation", "x", "y"]);
   });
 
+  it("does not confuse a removed figure with a new one that got its id", () => {
+    const [first, ...rest] = session.finalLayout;
+    const swapped = interpretationRequest({
+      ...session,
+      finalLayout: [...rest, { ...first, cardId: "uninvited" }],
+    });
+    const numbers = swapped.before.map(f => f.n);
+    expect(numbers).not.toContain(swapped.after.at(-1)!.n);
+  });
+
+  it("stays inside what the server accepts", () => {
+    const many = Array.from({ length: 60 }, (_, i) => ({
+      ...session.finalLayout[0],
+      id: `x${i}`,
+    }));
+    const r = interpretationRequest({
+      ...session,
+      tableSize: { width: 0, height: 40 },
+      finalLayout: many,
+    });
+    expect(r.sizeBefore).toEqual({ width: 100, height: 100 });
+    expect(r.after).toHaveLength(40);
+  });
+
   it("keeps the same number for a figure before and after it moved", () => {
-    expect(request.size).toEqual({ width: 390, height: 620 });
+    expect(request.sizeBefore).toEqual({ width: 390, height: 620 });
+    expect(request.sizeAfter).toEqual({ width: 390, height: 540 });
     expect(request.after.map(f => [f.n, f.cardId])).toEqual(
       request.before.map(f => [f.n, f.cardId])
     );
