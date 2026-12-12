@@ -1,7 +1,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { ALL_CARDS, FIGURES, deal, getCard, shuffled } from "./index";
+import {
+  ALL_CARDS,
+  FIGURES,
+  MOVEMENTS,
+  deal,
+  getCard,
+  shuffled,
+} from "./index";
 
 const PUBLIC_DIR = path.resolve(import.meta.dirname, "../../client/public");
 

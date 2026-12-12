@@ -1,14 +1,14 @@
 # Test Coverage Graph
 
-_נוצר אוטומטית ב: 2026-12-12 15:05_
+_נוצר אוטומטית ב: 2026-12-12 15:32_
 
 ## סיכום / Summary
 
 | מדד / Metric | ערך / Value |
 |---|---|
-| קבצי קוד / source files | 261 |
+| קבצי קוד / source files | 262 |
 | מכוסים / covered | 76 |
-| ללא טסט / uncovered | 185 |
+| ללא טסט / uncovered | 186 |
 | כיסוי / coverage | 29% →0% |
 | טסטים עוברים / passing | 852 ✅ |
 | טסטים נכשלים / failing | 0 ❌ |
@@ -301,6 +301,7 @@ _נוצר אוטומטית ב: 2026-12-12 15:05_
 | 🟡 MEDIUM | `server/upload.ts` |
 | 🟡 MEDIUM | `shared/const.ts` |
 | 🟡 MEDIUM | `shared/constellation/cards/figures.ts` |
+| 🟡 MEDIUM | `shared/constellation/cards/movements.ts` |
 | 🟡 MEDIUM | `shared/constellation/draw.ts` |
 | 🟡 MEDIUM | `shared/derech.ts` |
 | 🟡 MEDIUM | `shared/iching/hexagrams.ts` |
