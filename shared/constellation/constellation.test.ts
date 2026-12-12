@@ -5,17 +5,30 @@ import {
   ALL_CARDS,
   FIGURES,
   MOVEMENTS,
+  RESOURCES,
+  SENTENCES,
+  SPREADS,
   deal,
   getCard,
+  getSpread,
   shuffled,
 } from "./index";
 
 const PUBLIC_DIR = path.resolve(import.meta.dirname, "../../client/public");
 
 describe("constellation cards", () => {
-  it("has the 20 figures, with unique ids across the deck", () => {
-    expect(FIGURES).toHaveLength(20);
-    expect(FIGURES.every(c => c.group === "figure")).toBe(true);
+  it("has the full deck of 80 cards, with unique ids", () => {
+    const groups = [
+      [FIGURES, "figure", 20],
+      [MOVEMENTS, "movement", 25],
+      [RESOURCES, "resource", 15],
+      [SENTENCES, "sentence", 20],
+    ] as const;
+    for (const [cards, group, count] of groups) {
+      expect(cards, group).toHaveLength(count);
+      expect(cards.every(c => c.group === group)).toBe(true);
+    }
+    expect(ALL_CARDS).toHaveLength(80);
     expect(new Set(ALL_CARDS.map(c => c.id)).size).toBe(ALL_CARDS.length);
   });
 
@@ -50,6 +63,10 @@ describe("constellation cards", () => {
     }
   });
 
+  it("keeps the sentences as text cards without an image", () => {
+    for (const card of SENTENCES) expect(card.image, card.id).toBeUndefined();
+  });
+
   it("keeps the table crop of every figure inside its 2:3 image", () => {
     for (const { id, focus } of FIGURES) {
       expect(focus, id).toBeDefined();
@@ -64,6 +81,59 @@ describe("constellation cards", () => {
   it("finds a card by id", () => {
     expect(getCard("mother")?.title).toBe("אמא");
     expect(getCard("nope")).toBeUndefined();
+  });
+});
+
+describe("constellation spreads", () => {
+  const figureIds = new Set(FIGURES.map(c => c.id));
+
+  it("has the 7 spreads of the spec, with unique ids", () => {
+    expect(SPREADS.map(s => s.id)).toEqual([
+      "free",
+      "mother",
+      "father",
+      "parents",
+      "partnership",
+      "money-work",
+      "lineage",
+    ]);
+  });
+
+  it("uses only figure cards, each once per spread", () => {
+    for (const s of SPREADS) {
+      const ids = [...s.requiredFigures, ...s.optionalFigures];
+      expect(new Set(ids).size, s.id).toBe(ids.length);
+      for (const id of ids)
+        expect(figureIds.has(id), `${s.id}/${id}`).toBe(true);
+    }
+  });
+
+  it("puts the user on the table in every spread but the free one", () => {
+    for (const s of SPREADS)
+      expect(s.requiredFigures.includes("self"), s.id).toBe(s.id !== "free");
+    expect(getSpread("lineage")?.requiredFigures).toHaveLength(7);
+    expect(getSpread("nope")).toBeUndefined();
+  });
+
+  it("guides every step and keeps the writing rules", () => {
+    for (const s of SPREADS) {
+      const texts = [
+        s.plain,
+        s.intentionPrompt,
+        s.intentionExample,
+        ...Object.values(s.guidance),
+      ];
+      expect(Object.keys(s.guidance), s.id).toEqual([
+        "placing",
+        "observing",
+        "adjusting",
+        "closing",
+      ]);
+      for (const t of texts) {
+        expect(t.length, s.id).toBeGreaterThan(10);
+        expect(t, s.id).not.toMatch(/[—–!]/);
+      }
+    }
   });
 });
 

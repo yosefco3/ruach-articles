@@ -23,6 +23,20 @@ export interface ConstellationCard {
   focus?: CardFocus; // לדמויות בלבד
 }
 
+/** השלבים שבהם הפריסה נותנת הנחיה משלה. */
+export type GuidedStep = "placing" | "observing" | "adjusting" | "closing";
+
+export interface Spread {
+  id: string;
+  title: string;
+  plain: string; // למי הפריסה מתאימה
+  intentionPrompt: string; // שאלה שעוזרת לנסח כוונה
+  intentionExample: string; // כוונה לדוגמה, למי שלא יודע איך להתחיל
+  requiredFigures: string[]; // מזהי דמויות שמונחות אוטומטית
+  optionalFigures: string[]; // הצעות להוספה
+  guidance: Record<GuidedStep, string>;
+}
+
 export interface Placement {
   id: string; // מזהה ההצבה: אותו קלף יכול להופיע פעמיים (שני אחים)
   cardId: string;
