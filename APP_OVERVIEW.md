@@ -77,6 +77,10 @@ Full-stack: React frontend + Express/tRPC backend מעל MySQL, SSR מלא.
 - `client/src/pages/ConstellationTable.tsx` + `pages/constellation/TableBoard.tsx` — `/constellation/table`
   (`?spread=lineage`): השולחן האינטראקטיבי על כל המסך. אין סרגל אתר ופוטר (`FULL_SCREEN_PATHS` ב-`App.tsx`).
   `TableBoard` הוא רכיב מבוקר (`table`, `update`) בלי שמירה, מוכן לזרימת הסשן. לא מקושר, `noindex`.
+- `client/src/pages/ConstellationSession.tsx` + `pages/constellation/{SessionSteps,SessionParts,TableWorkspace,MiniTable}.tsx` — `/constellation/session`:
+  סשן בשישה שלבים (כוונה, הצבה, התבוננות, תיקון, סגירה, שמירה). המעברים ב-`shared/constellation/session.ts`, תיאור השולחן
+  (מי פונה אל מי, מי רחוק, מי מאחור) ב-`describe.ts` ומנוסח ב-`sessionText.ts`. הסשן נשמר ב-IndexedDB של המכשיר בלבד
+  (`store.ts`, Dexie, מסד `constellation`) בכל שינוי, וממשיך מאותה נקודה, גם באמצע ההצבה.
 - `client/src/pages/Constellation{Intro,Deck}.tsx` + `pages/constellation/` — `/constellation` (פתיחה בשלושה מסכים מעל
   שולחן הדגמה) ו-`/constellation/cards` (80 הקלפים במדפים, חיפוש, קלף פתוח ב-`?card=id`). לא מקושרים, `noindex`, לא ב-sitemap.
   ה-CSS מוטבע דרך `ConstellationShell` (`?inline`) כדי שה-SSR יגיע מעוצב.
@@ -271,6 +275,7 @@ _TODO: לאמת את מעברי הסטטוס מול הקוד._
 ## היסטוריית שינויים משמעותיים / Significant change history
 | תאריך / Date | שינוי / Change | קבצים עיקריים / Key files |
 |---|---|---|
+| 2026-12-12 | **Constellation session (M3, step 10)**: unlisted, `noindex` `/constellation/session`. Six steps, one movement card per placed figure, a table description computed on the device, press-and-hold to see the first layout, a sentence said aloud, a resource card, a feeling scale before and after, and the ERAN line. Autosaved to IndexedDB on the device only (Dexie), resumed from the same point, waiting figures included. Privacy page updated. | `shared/constellation/{session,describe}.ts`, `client/src/pages/ConstellationSession.tsx`, `client/src/pages/constellation/`, `Privacy.tsx` |
 | 2026-12-12 | **Constellation table (M2)**: unlisted, `noindex` `/constellation/table`, full screen without the site header. Drag a figure, turn it with a ring of eight directions or two fingers, add, name and remove figures, the same card twice; tap, button and keyboard paths for everything. Positions are stored 0..1 inside the standing area. Nothing is saved yet. | `shared/constellation/table.ts`, `client/src/pages/ConstellationTable.tsx`, `client/src/pages/constellation/{TableBoard,TableDialogs,Sheet}.tsx`, `client/src/App.tsx`, `server/seo.ts` |
 | 2026-12-12 | **Constellation pages (M1)**: unlisted, `noindex` `/constellation` (three-screen beginner intro; the figures move on one demo table) and `/constellation/cards` (shelves per group, search, card in a native `<dialog>` bound to `?card=id`, so the phone's back button closes it). Always dark, scoped CSS inlined for SSR. +11 tests. | `client/src/pages/Constellation{Intro,Deck}.tsx`, `client/src/pages/constellation/`, `client/src/routes/{lazy,public}.ts(x)`, `server/seo.ts` |
 | 2026-12-12 | **Constellation deck, part 2**: the 15 resource cards (illustrated), the 20 healing sentences (text only) and the 7 spreads (required/optional figures, intention prompt and example, guidance per session step, `getSpread`). The 80-card deck is complete. Still no page or route. +5 tests. | `shared/constellation/{spreads,types,index}.ts`, `shared/constellation/cards/`, `client/public/constellation-cards/` |

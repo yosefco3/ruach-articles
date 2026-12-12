@@ -11,7 +11,7 @@ import { ContactLine, LegalH2, LegalList, LegalPage, legalLinkClass } from "@/co
  * a new stored field, analytics, payments — update this text and LAST_UPDATED.
  */
 
-export const PRIVACY_LAST_UPDATED = "7 בנובמבר 2026";
+export const PRIVACY_LAST_UPDATED = "12 בדצמבר 2026";
 
 export default function Privacy() {
   return (
@@ -89,6 +89,12 @@ export default function Privacy() {
           ונמחקים ביציאה.
         </li>
         <li>העדפות תצוגה, כמו ערכת הצבעים, נשמרות בדפדפן שלכם בלבד.</li>
+        <li>
+          סשן בכלי הקונסטלציה &quot;השדה&quot; נשמר בדפדפן שלכם בלבד ואינו נשלח לאתר. נשמרים בו
+          הכוונה וההערות שכתבתם, השמות שנתתם לדמויות, מקומן על השולחן, הקלפים שנשלפו וסימון
+          התחושה. הוא נשאר במכשיר עד שתמחקו את נתוני האתר בדפדפן. כל מי שמשתמש באותו דפדפן יכול
+          לראות סשן שלא הסתיים.
+        </li>
       </LegalList>
       <p>האתר אינו משתמש בעוגיות פרסום או מעקב, ולכן אינו מבקש הסכמה לעוגיות.</p>
 

@@ -12,6 +12,7 @@ import {
 } from "@shared/constellation";
 import ConstellationDeck from "../ConstellationDeck";
 import ConstellationIntro from "../ConstellationIntro";
+import ConstellationSession from "../ConstellationSession";
 import ConstellationTable from "../ConstellationTable";
 import { CardText } from "./CardSheet";
 import { INTRO_FIGURES, INTRO_STEPS, SIGNS } from "./content";
@@ -88,7 +89,7 @@ describe("constellation intro", () => {
   it("server-renders the first screen with a way to skip", () => {
     const html = render(<ConstellationIntro />, "/constellation");
     expect(html).toContain(INTRO_STEPS[0].title);
-    expect(html).toContain('href="/constellation/cards"');
+    expect(html).toContain('href="/constellation/session"');
     expect(html).toContain(INTRO_STEPS[0].scene.alt);
   });
 });
@@ -133,6 +134,17 @@ describe("constellation table page", () => {
       "למטה ושמאלה",
       "למעלה ושמאלה",
     ]);
+  });
+});
+
+describe("constellation session page", () => {
+  it("leaves the session itself to the browser", () => {
+    const html = render(
+      <ConstellationSession />,
+      "/constellation/session?spread=lineage"
+    );
+    expect(html).toContain("<h1");
+    expect(html).not.toContain("<textarea");
   });
 });
 

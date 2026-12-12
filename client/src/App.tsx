@@ -13,7 +13,7 @@ import { adminRoutes } from "./routes/admin";
 import NotFound from "./pages/NotFound";
 
 /** עמודים שתופסים את כל המסך, בלי הסרגל העליון והפוטר של האתר. */
-const FULL_SCREEN_PATHS = ["/constellation/table"];
+const FULL_SCREEN_PATHS = ["/constellation/table", "/constellation/session"];
 
 function Router() {
   const [location] = useLocation();

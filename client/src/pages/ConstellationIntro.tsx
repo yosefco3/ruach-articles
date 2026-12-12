@@ -13,6 +13,7 @@ import {
 } from "./constellation/content";
 
 const DECK_PATH = "/constellation/cards";
+const SESSION_PATH = "/constellation/session";
 
 /** הפתיחה של "השדה": שלושה מסכים מעל שולחן אחד, שהדמויות זזות עליו בזמן ההסבר. */
 export default function ConstellationIntro() {
@@ -60,7 +61,7 @@ export default function ConstellationIntro() {
         </div>
         <div className="cst-intro-nav">
           {step === 0 ? (
-            <Link href={DECK_PATH} className="cst-quiet">
+            <Link href={SESSION_PATH} className="cst-quiet">
               דילוג
             </Link>
           ) : (
@@ -81,9 +82,14 @@ export default function ConstellationIntro() {
               {intro.next}
             </button>
           ) : (
-            <Link href={DECK_PATH} className="cst-go">
-              לקלפים
-            </Link>
+            <>
+              <Link href={DECK_PATH} className="cst-quiet">
+                לקלפים
+              </Link>
+              <Link href={SESSION_PATH} className="cst-go">
+                להתחיל סשן
+              </Link>
+            </>
           )}
         </div>
       </div>

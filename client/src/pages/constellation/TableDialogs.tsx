@@ -44,12 +44,14 @@ export function AddFigureSheet({
 /** שם אישי לדמות. החלון בראש המסך, כדי שהמקלדת של הטלפון לא תכסה אותו. */
 export function NameSheet({
   title,
+  plain,
   initial = "",
   submit,
   onSubmit,
   onClose,
 }: {
   title: string;
+  plain?: string; // מה הדמות, במשפט אחד
   initial?: string;
   submit: string;
   onSubmit: (label: string) => void;
@@ -66,6 +68,7 @@ export function NameSheet({
         }}
       >
         <h2 id="cst-name-title">{title}</h2>
+        {plain && <p className="cst-note">{plain}</p>}
         <label>
           שם אישי (לא חובה)
           <input

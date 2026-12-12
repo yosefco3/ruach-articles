@@ -13,6 +13,7 @@ import {
   LazyDerech,
   LazyConstellation,
   LazyConstellationDeck,
+  LazyConstellationSession,
   LazyConstellationTable,
   LazyContact,
   LazyHome,
@@ -56,5 +57,6 @@ export const publicRoutes = [
   <Route key="tarot-guide" path="/tarot/guide" component={LazyTarotGuide} />,
   <Route key="constellation" path="/constellation" component={LazyConstellation} />,
   <Route key="constellation-deck" path="/constellation/cards" component={LazyConstellationDeck} />,
+  <Route key="constellation-session" path="/constellation/session" component={LazyConstellationSession} />,
   <Route key="constellation-table" path="/constellation/table" component={LazyConstellationTable} />,
 ];

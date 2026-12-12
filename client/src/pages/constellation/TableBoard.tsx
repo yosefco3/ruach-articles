@@ -58,12 +58,16 @@ export function TableBoard({
   selectedId,
   onSelect,
   guide,
+  guideLead,
+  onSize,
 }: {
   table: TableState;
   update: (change: (table: TableState) => TableState) => void;
   selectedId: string | null;
   onSelect: (id: string | null) => void;
   guide: string;
+  guideLead?: string; // שורה מודגשת מעל ההנחיה
+  onSize?: (size: Size) => void;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<Size | null>(null);
@@ -71,13 +75,18 @@ export function TableBoard({
   const pointers = useRef(new Map<number, Point>());
   const gesture = useRef<Gesture | null>(null);
   const frame = useRef(0);
+  const reportSize = useRef(onSize);
+  reportSize.current = onSize;
   const dragPos = useRef<Point | null>(null); // יחסי, כדי שישרוד שינוי גודל באמצע גרירה
 
   useIsoLayoutEffect(() => {
     const el = root.current;
     if (!el) return;
-    const measure = () =>
-      setSize({ width: el.clientWidth, height: el.clientHeight });
+    const measure = () => {
+      const measured = { width: el.clientWidth, height: el.clientHeight };
+      setSize(measured);
+      reportSize.current?.(measured);
+    };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(el);
@@ -298,7 +307,7 @@ export function TableBoard({
       onPointerUp={onPointerEnd}
       onPointerCancel={onPointerEnd}
     >
-      <p
+      <div
         className="cst-board-guide"
         style={{
           bottom: guideBottom,
@@ -306,8 +315,11 @@ export function TableBoard({
         }}
         aria-hidden={table.placed.length > 0}
       >
-        {guide}
-      </p>
+        <p>
+          {guideLead && <strong>{guideLead}</strong>}
+          {guide}
+        </p>
+      </div>
       {dots.map(({ deg, at }) => (
         <i
           key={deg}
