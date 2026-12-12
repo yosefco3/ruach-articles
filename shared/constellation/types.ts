@@ -1,0 +1,62 @@
+/**
+ * "השדה": טיפוסים לכלי הקונסטלציה. קוד טהור משותף, בלי UI ובלי אחסון.
+ * הסשנים נשמרים רק במכשיר של המשתמש, ולכן Session הוא גם מבנה הגיבוי ב-JSON.
+ */
+
+export type CardGroup = "figure" | "movement" | "resource" | "sentence";
+
+/** החלק של התמונה שמוצג בעיגול על השולחן. כל הערכים הם חלק מרוחב התמונה. */
+export interface CardFocus {
+  x: number;
+  y: number;
+  size: number;
+}
+
+export interface ConstellationCard {
+  id: string; // slug באנגלית, תואם לשם קובץ התמונה
+  group: CardGroup;
+  title: string;
+  plain: string; // משפט למי שלא מכיר את השיטה; מוצג בכל מצב תצוגה
+  systemic: string; // השפה של קונסטלציה, 2-3 משפטים
+  reflection: string[]; // 2-3 שאלות
+  image?: string; // נתיב ציבורי; לקלפי משפט אין תמונה
+  focus?: CardFocus; // לדמויות בלבד
+}
+
+export interface Placement {
+  id: string; // מזהה ההצבה: אותו קלף יכול להופיע פעמיים (שני אחים)
+  cardId: string;
+  x: number; // 0..1 יחסית לשולחן
+  y: number; // 0..1 יחסית לשולחן
+  rotation: number; // לאן הדמות מסתכלת: 0 = למעלה, במעלות עם כיוון השעון
+  label?: string; // שם אישי, למשל "סבתא רחל"; לא יוצא מהמכשיר
+  movementCardId?: string;
+  note?: string; // לא יוצא מהמכשיר
+}
+
+export const SESSION_STEPS = [
+  "intention",
+  "placing",
+  "observing",
+  "adjusting",
+  "closing",
+  "saved",
+] as const;
+export type SessionStep = (typeof SESSION_STEPS)[number];
+
+export interface ConstellationSession {
+  id: string;
+  createdAt: number;
+  updatedAt: number;
+  step: SessionStep; // כדי להמשיך מאותה נקודה אחרי סגירה
+  spreadId: string;
+  intention: string;
+  initialLayout: Placement[];
+  finalLayout: Placement[];
+  sentenceCardIds: string[];
+  sentenceTargetId?: string; // Placement.id של הדמות שאליה אומרים את המשפט
+  resourceCardId?: string;
+  notes: string;
+  lateNotes: { at: number; text: string }[];
+  feeling: { before: number | null; after: number | null }; // 1..10
+}
