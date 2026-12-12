@@ -354,6 +354,274 @@ html:has(.cst-sheet[open]) {
   line-height: 1.5;
 }
 
+/* השולחן המלא: כל המסך, בלי הסרגל של האתר */
+.cst:has(.cst-full) {
+  margin-bottom: 0;
+}
+html:has(.cst-full) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.cst-full {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.cst-bar {
+  flex: none;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 6px;
+  border-bottom: 1px solid var(--line);
+}
+.cst-bar strong,
+.cst-bar select {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font:
+    500 22px/1.2 "Frank Ruhl Libre",
+    serif;
+}
+.cst-bar strong {
+  padding: 0 10px;
+  color: var(--gold);
+}
+.cst-bar select {
+  min-height: 44px;
+  padding: 0 4px;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+}
+.cst-bar option {
+  font:
+    400 17px Heebo,
+    sans-serif;
+  color: var(--ink);
+  background: var(--panel);
+}
+.cst-bar button,
+.cst-bar a {
+  flex: none;
+  min-width: 44px;
+  padding: 0 10px;
+}
+.cst-bar .cst-icon {
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+}
+.cst-icon svg {
+  width: 22px;
+  height: 22px;
+}
+.cst-gold {
+  color: var(--gold);
+}
+.cst-board {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+  background: var(--felt);
+}
+.cst .cst-board-guide {
+  position: absolute;
+  inset: 0 26px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--soft);
+  font:
+    400 21px/1.45 "Frank Ruhl Libre",
+    serif;
+  pointer-events: none;
+  transition: opacity 300ms;
+}
+.cst .cst-figure {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 56px;
+  height: 56px;
+  min-height: 0;
+  border-radius: 50%;
+  touch-action: none;
+  z-index: 3;
+  transition: transform 320ms var(--ease);
+}
+.cst .cst-figure:active {
+  opacity: 1;
+}
+/* הטבעת מעל הדמות שנבחרה ומתחת לכל השאר, כדי שאפשר יהיה לגרור דמות סמוכה */
+.cst .cst-figure[aria-pressed="true"] {
+  z-index: 1;
+}
+.cst .cst-figure[data-dragging] {
+  z-index: 4;
+  transition: none;
+}
+.cst-figure i,
+.cst-add i {
+  display: block;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  background-color: var(--panel);
+  background-repeat: no-repeat;
+  background-origin: border-box;
+}
+.cst-figure[aria-pressed="true"] i {
+  box-shadow:
+    0 0 0 3px var(--felt),
+    0 0 0 5px var(--ink);
+}
+.cst-figure b {
+  position: absolute;
+  inset: -16px;
+  pointer-events: none;
+  transition: transform 160ms var(--ease);
+}
+.cst-figure b::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 15px;
+  height: 13px;
+  margin-left: -7.5px;
+  background: var(--gold);
+  clip-path: polygon(50% 0, 100% 100%, 50% 76%, 0 100%);
+}
+.cst-figure span,
+.cst-add span {
+  font-size: 16px;
+  line-height: 1.1;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.cst-figure span {
+  position: absolute;
+  top: calc(100% + 18px);
+  left: 50%;
+  width: max-content;
+  max-width: 82px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  text-shadow:
+    0 0 4px var(--felt),
+    0 0 4px var(--felt),
+    0 0 8px var(--felt);
+}
+.cst-figure[data-waiting] b {
+  opacity: 0;
+}
+.cst-figure[data-waiting] i {
+  border-style: dashed;
+  border-color: var(--soft);
+}
+.cst-figure[data-waiting] span {
+  top: calc(100% + 4px);
+  max-width: 76px;
+}
+.cst-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 44px;
+  height: 44px;
+  z-index: 2;
+}
+.cst-dot::after {
+  content: "";
+  position: absolute;
+  inset: 17px;
+  border-radius: 50%;
+  background: var(--soft);
+}
+.cst-dot[data-on]::after {
+  inset: 13px;
+  background: var(--gold);
+}
+.cst-add-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 18px 6px 8px;
+  background: var(--panel);
+}
+.cst-add-head h2 {
+  font-size: 23px;
+}
+.cst .cst-sheet .cst-add {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 10px 4px;
+  padding: 4px 10px 26px;
+}
+.cst-add button {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.cst-sheet .cst-add li {
+  margin: 0;
+}
+.cst p.cst-signs-note {
+  margin-top: 22px;
+}
+.cst-sheet.cst-top {
+  width: calc(100% - 20px);
+  margin: 10px auto auto;
+  border-radius: 14px;
+}
+.cst-name {
+  padding: 16px;
+}
+.cst-name label {
+  display: block;
+  margin: 10px 0 14px;
+  color: var(--soft);
+  font-size: 16px;
+}
+.cst-name input {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 4px;
+  padding: 0 14px;
+  font-size: 17px;
+  color: var(--ink);
+  background: var(--felt);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.cst-name div {
+  display: flex;
+  justify-content: space-between;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cst *,
   .cst-sheet[open] {

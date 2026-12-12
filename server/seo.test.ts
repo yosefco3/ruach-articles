@@ -361,6 +361,7 @@ describe("static route SEO — /privacy, /terms, /unsubscribe", () => {
     for (const [path, title] of [
       ["/constellation", "השדה | דרך הרוח"],
       ["/constellation/cards", "הקלפים | השדה"],
+      ["/constellation/table", "השולחן | השדה"],
     ]) {
       const { status, html } = await run(path);
       expect(status, path).not.toBe(404);

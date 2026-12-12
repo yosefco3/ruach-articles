@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { Switch } from "wouter";
+import { Switch, useLocation } from "wouter";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -12,18 +12,32 @@ import { publicRoutes } from "./routes/public";
 import { adminRoutes } from "./routes/admin";
 import NotFound from "./pages/NotFound";
 
+/** עמודים שתופסים את כל המסך, בלי הסרגל העליון והפוטר של האתר. */
+const FULL_SCREEN_PATHS = ["/constellation/table"];
+
 function Router() {
+  const [location] = useLocation();
+  const fullScreen = FULL_SCREEN_PATHS.includes(location.toLowerCase().replace(/\/+$/, ""));
+  const page = (
+    <Suspense fallback={<DashboardLayoutSkeleton />}>
+      <Switch>
+        {publicRoutes}
+        {adminRoutes}
+        <Route component={NotFound} />
+      </Switch>
+    </Suspense>
+  );
   return (
-    <SiteLayout>
+    <>
       <ScrollToTop />
-      <Suspense fallback={<DashboardLayoutSkeleton />}>
-        <Switch>
-          {publicRoutes}
-          {adminRoutes}
-          <Route component={NotFound} />
-        </Switch>
-      </Suspense>
-    </SiteLayout>
+      {fullScreen ? (
+        <main id="main" tabIndex={-1} className="outline-none">
+          {page}
+        </main>
+      ) : (
+        <SiteLayout>{page}</SiteLayout>
+      )}
+    </>
   );
 }
 

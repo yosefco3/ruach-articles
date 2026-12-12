@@ -37,6 +37,23 @@ describe("AppTree SSR-safety", () => {
     expect(html).toContain("דרך הרוח");
   });
 
+  it("gives the constellation table the whole screen, without the site header", () => {
+    const { queryClient, trpcClient } = makeClients();
+    const at = (location: string) =>
+      renderToString(
+        <AppTree
+          queryClient={queryClient}
+          trpcClient={trpcClient}
+          location={location}
+        />
+      );
+    for (const path of ["/constellation/table", "/constellation/table/"]) {
+      expect(at(path), path).not.toContain("<header");
+      expect(at(path), path).toContain('id="main"');
+    }
+    expect(at("/constellation")).toContain("<header");
+  });
+
   it("honours the injected location (wouter ssrPath)", () => {
     const { queryClient, trpcClient } = makeClients();
 
