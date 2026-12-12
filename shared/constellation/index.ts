@@ -8,6 +8,8 @@ import type { ConstellationCard, Spread } from "./types";
 export * from "./types";
 export * from "./draw";
 export * from "./table";
+export * from "./describe";
+export * from "./session";
 export { FIGURES, MOVEMENTS, RESOURCES, SENTENCES, SPREADS };
 
 export const ALL_CARDS: readonly ConstellationCard[] = [
