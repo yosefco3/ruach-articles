@@ -40,8 +40,8 @@ export interface Spread {
 export interface Placement {
   id: string; // מזהה ההצבה: אותו קלף יכול להופיע פעמיים (שני אחים)
   cardId: string;
-  x: number; // 0..1 יחסית לשולחן
-  y: number; // 0..1 יחסית לשולחן
+  x: number; // 0..1 משמאל לימין, בתוך השטח שמותר לעמוד בו (TABLE_INSET ב-table.ts)
+  y: number; // 0..1 מלמעלה למטה, באותו שטח
   rotation: number; // לאן הדמות מסתכלת: 0 = למעלה, במעלות עם כיוון השעון
   label?: string; // שם אישי, למשל "סבתא רחל"; לא יוצא מהמכשיר
   movementCardId?: string;
