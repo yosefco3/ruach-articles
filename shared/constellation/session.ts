@@ -1,0 +1,223 @@
+/**
+ * הסשן: מעבר בין ששת השלבים ומה נשמר בכל אחד. קוד טהור: בלי אחסון ובלי מסך.
+ * כל שליפה אקראית נשמרת בסשן ברגע שנעשתה, כדי שהמשך אחרי סגירה יראה את אותם קלפים.
+ */
+import { secureRng, type Rng } from "../tarot/draw";
+import { MOVEMENTS } from "./cards/movements";
+import { RESOURCES } from "./cards/resources";
+import { SENTENCES } from "./cards/sentences";
+import { deal } from "./draw";
+import { SPREADS } from "./spreads";
+import { addFigure, startTable, type TableState } from "./table";
+import type { ConstellationSession, Placement, Spread } from "./types";
+
+/** חלקי הסגירה: משפט, משאב, ואיך אני מרגיש עכשיו. */
+export const CLOSING_PAGES = 3;
+const SELF = "self";
+
+/** מזהה אקראי. לא crypto.randomUUID, שלא קיים ב-http. */
+const randomId = (rng: Rng) =>
+  Array.from({ length: 16 }, () => Math.floor(rng() * 36).toString(36)).join(
+    ""
+  );
+
+export function newSession(
+  spread: Spread,
+  now = Date.now(),
+  rng: Rng = secureRng
+): ConstellationSession {
+  return {
+    id: randomId(rng),
+    createdAt: now,
+    updatedAt: now,
+    step: "intention",
+    page: 0,
+    spreadId: spread.id,
+    intention: "",
+    table: startTable(spread),
+    tableSize: null,
+    initialLayout: [],
+    finalLayout: [],
+    sentenceCardIds: [],
+    notes: "",
+    lateNotes: [],
+    feeling: { before: null, after: null },
+  };
+}
+
+/** האם יש בסשן משהו שחבל לאבד. */
+export function hasContent(s: ConstellationSession): boolean {
+  return (
+    s.step !== "intention" ||
+    s.intention.trim() !== "" ||
+    s.feeling.before !== null ||
+    s.table.placed.length > 0
+  );
+}
+
+/** החלפת פריסה לא מוחקת דמות שכבר הונחה; מתחלפות רק הדמויות שמחכות. */
+export function changeSpread(
+  s: ConstellationSession,
+  spread: Spread
+): ConstellationSession {
+  if (s.spreadId === spread.id) return s;
+  const { placed } = s.table;
+  const table = [...spread.requiredFigures]
+    .reverse()
+    .filter(cardId => !placed.some(p => p.cardId === cardId))
+    .reduce<TableState>((t, cardId) => addFigure(t, cardId), {
+      placed,
+      waiting: [],
+    });
+  return { ...s, spreadId: spread.id, table };
+}
+
+/** קלף תנועה לכל דמות שעוד אין לה, ובלי לחזור על קלף שכבר על השולחן. */
+function dealMovements(placed: readonly Placement[], rng: Rng): Placement[] {
+  const used = new Set(placed.map(p => p.movementCardId));
+  const missing = placed.filter(p => !p.movementCardId).length;
+  const fresh = MOVEMENTS.filter(m => !used.has(m.id));
+  const cards = deal(fresh.length >= missing ? fresh : MOVEMENTS, missing, rng);
+  return placed.map(p =>
+    p.movementCardId ? p : { ...p, movementCardId: cards.shift()!.id }
+  );
+}
+
+/** למי אומרים את המשפט: הדמות הראשונה של הפריסה שאינה "אני", אם היא על השולחן. */
+function defaultTarget({ spreadId, table }: ConstellationSession) {
+  const others = table.placed.filter(p => p.cardId !== SELF);
+  const order = SPREADS.find(s => s.id === spreadId)?.requiredFigures ?? [];
+  const first = order
+    .map(cardId => others.find(p => p.cardId === cardId))
+    .find(Boolean);
+  return (first ?? others[0])?.id;
+}
+
+const otherThan = <T extends { id: string }>(
+  cards: readonly T[],
+  id: string | undefined,
+  rng: Rng
+) =>
+  deal(
+    cards.filter(c => c.id !== id),
+    1,
+    rng
+  )[0].id;
+
+/** משפט אחר, שאינו המשפט שמוצג עכשיו. */
+export const redrawSentence = (
+  s: ConstellationSession,
+  rng: Rng = secureRng
+): ConstellationSession => ({
+  ...s,
+  sentenceCardIds: [otherThan(SENTENCES, s.sentenceCardIds[0], rng)],
+});
+
+export const redrawResource = (
+  s: ConstellationSession,
+  rng: Rng = secureRng
+): ConstellationSession => ({
+  ...s,
+  resourceCardId: otherThan(RESOURCES, s.resourceCardId, rng),
+});
+
+/** אפשר להמשיך: בלי דמות על השולחן אין על מה להסתכל. */
+export function canGoNext(s: ConstellationSession): boolean {
+  if (s.step === "saved") return false;
+  return s.step === "intention" || s.table.placed.length > 0;
+}
+
+/** אחרי שהתחיל התיקון לא חוזרים להצבה: "איך היה" הוא מה שהונח בהתחלה. */
+export function canGoBack(s: ConstellationSession): boolean {
+  if (s.step === "intention" || s.step === "saved") return false;
+  if (s.step === "adjusting" && s.table.placed.length === 0) return false;
+  return !(s.step === "observing" && s.page === 0 && s.finalLayout.length > 0);
+}
+
+export function goNext(
+  s: ConstellationSession,
+  rng: Rng = secureRng
+): ConstellationSession {
+  if (!canGoNext(s)) return s;
+  const { placed } = s.table;
+  switch (s.step) {
+    case "intention":
+      return { ...s, step: "placing", page: 0 };
+    case "placing": {
+      const dealt = dealMovements(placed, rng);
+      return {
+        ...s,
+        step: "observing",
+        page: 0,
+        table: { ...s.table, placed: dealt },
+        initialLayout: dealt,
+      };
+    }
+    case "observing":
+      // עמוד 0 הוא השולחן כולו, ואחריו עמוד לכל דמות
+      return s.page < placed.length
+        ? { ...s, page: s.page + 1 }
+        : { ...s, step: "adjusting", page: 0 };
+    case "adjusting": {
+      const next: ConstellationSession = {
+        ...s,
+        step: "closing",
+        page: 0,
+        finalLayout: placed,
+        sentenceTargetId: placed.some(p => p.id === s.sentenceTargetId)
+          ? s.sentenceTargetId
+          : defaultTarget(s),
+      };
+      const said = next.sentenceCardIds.length
+        ? next
+        : redrawSentence(next, rng);
+      return said.resourceCardId ? said : redrawResource(said, rng);
+    }
+    case "closing":
+      return s.page < CLOSING_PAGES - 1
+        ? { ...s, page: s.page + 1 }
+        : { ...s, step: "saved", page: 0 };
+    default:
+      return s;
+  }
+}
+
+export function goBack(
+  s: ConstellationSession,
+  rng: Rng = secureRng
+): ConstellationSession {
+  if (!canGoBack(s)) return s;
+  if (s.page > 0) return { ...s, page: s.page - 1 };
+  switch (s.step) {
+    case "placing":
+      return { ...s, step: "intention" };
+    case "observing":
+      return { ...s, step: "placing" };
+    case "adjusting": {
+      // דמות שנוספה בתיקון מקבלת קלף, כי עכשיו מסתכלים גם עליה
+      const placed = dealMovements(s.table.placed, rng);
+      return {
+        ...s,
+        step: "observing",
+        page: placed.length,
+        table: { ...s.table, placed },
+        finalLayout: placed,
+      };
+    }
+    case "closing":
+      return { ...s, step: "adjusting" };
+    default:
+      return s;
+  }
+}
+
+export function setFigureNote(
+  s: ConstellationSession,
+  id: string,
+  note: string
+): ConstellationSession {
+  const placed = s.table.placed.map(p =>
+    p.id === id ? { ...p, note: note.trim() || undefined } : p
+  );
+  return { ...s, table: { ...s.table, placed } };
+}

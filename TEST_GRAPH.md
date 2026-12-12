@@ -1,16 +1,16 @@
 # Test Coverage Graph
 
-_נוצר אוטומטית ב: 2026-12-12 16:40_
+_נוצר אוטומטית ב: 2026-12-12 17:42_
 
 ## סיכום / Summary
 
 | מדד / Metric | ערך / Value |
 |---|---|
-| קבצי קוד / source files | 277 |
-| מכוסים / covered | 77 |
-| ללא טסט / uncovered | 200 |
-| כיסוי / coverage | 27% →0% |
-| טסטים עוברים / passing | 884 ✅ |
+| קבצי קוד / source files | 287 |
+| מכוסים / covered | 81 |
+| ללא טסט / uncovered | 206 |
+| כיסוי / coverage | 28% ↑1% |
+| טסטים עוברים / passing | 917 ✅ |
 | טסטים נכשלים / failing | 0 ❌ |
 
 ## מיפוי קוד → טסטים / Source → Tests
@@ -80,6 +80,8 @@ _נוצר אוטומטית ב: 2026-12-12 16:40_
 | `client/src/pages/TarotReading.tsx` | `client/src/pages/TarotReading.test.tsx` |
 | `client/src/pages/books/adminForm.ts` | `client/src/pages/books/adminForm.test.ts` |
 | `client/src/pages/books/articleKind.ts` | `client/src/pages/books/articleKind.test.ts` |
+| `client/src/pages/constellation/sessionText.ts` | `client/src/pages/constellation/sessionText.test.ts` |
+| `client/src/pages/constellation/store.ts` | `client/src/pages/constellation/store.test.ts` |
 | `client/src/pages/events/format.ts` | `client/src/pages/events/format.test.ts` |
 | `client/src/pages/iching/model.ts` | `client/src/pages/iching/model.test.ts` |
 | `client/src/pages/iching/reveal.ts` | `client/src/pages/iching/reveal.test.ts` |
@@ -123,6 +125,8 @@ _נוצר אוטומטית ב: 2026-12-12 16:40_
 | `shared/articleUrl.ts` | `shared/articleUrl.test.ts` |
 | `shared/books.ts` | `shared/books.test.ts` |
 | `shared/commerceReadiness.ts` | `shared/commerceReadiness.test.ts` |
+| `shared/constellation/describe.ts` | `shared/constellation/describe.test.ts` |
+| `shared/constellation/session.ts` | `shared/constellation/session.test.ts` |
 | `shared/constellation/table.ts` | `shared/constellation/table.test.ts` |
 | `shared/iching/cast.ts` | `shared/iching/cast.test.ts` |
 | `shared/legacySlugs.ts` | `shared/legacySlugs.test.ts` |
@@ -248,6 +252,7 @@ _נוצר אוטומטית ב: 2026-12-12 16:40_
 | 🟡 MEDIUM | `client/src/pages/BooksIndex.tsx` |
 | 🟡 MEDIUM | `client/src/pages/ConstellationDeck.tsx` |
 | 🟡 MEDIUM | `client/src/pages/ConstellationIntro.tsx` |
+| 🟡 MEDIUM | `client/src/pages/ConstellationSession.tsx` |
 | 🟡 MEDIUM | `client/src/pages/ConstellationTable.tsx` |
 | 🟡 MEDIUM | `client/src/pages/Contact.tsx` |
 | 🟡 MEDIUM | `client/src/pages/Derech.tsx` |
@@ -266,12 +271,17 @@ _נוצר אוטומטית ב: 2026-12-12 16:40_
 | 🟡 MEDIUM | `client/src/pages/UserProfile.tsx` |
 | 🟡 MEDIUM | `client/src/pages/constellation/CardSheet.tsx` |
 | 🟡 MEDIUM | `client/src/pages/constellation/ConstellationShell.tsx` |
+| 🟡 MEDIUM | `client/src/pages/constellation/MiniTable.tsx` |
+| 🟡 MEDIUM | `client/src/pages/constellation/SessionParts.tsx` |
+| 🟡 MEDIUM | `client/src/pages/constellation/SessionSteps.tsx` |
 | 🟡 MEDIUM | `client/src/pages/constellation/Sheet.tsx` |
 | 🟡 MEDIUM | `client/src/pages/constellation/Table.tsx` |
 | 🟡 MEDIUM | `client/src/pages/constellation/TableBoard.tsx` |
 | 🟡 MEDIUM | `client/src/pages/constellation/TableDialogs.tsx` |
+| 🟡 MEDIUM | `client/src/pages/constellation/TableWorkspace.tsx` |
 | 🟡 MEDIUM | `client/src/pages/constellation/content.ts` |
 | 🟡 MEDIUM | `client/src/pages/constellation/model.ts` |
+| 🟡 MEDIUM | `client/src/pages/constellation/useConstellationSession.ts` |
 | 🟡 MEDIUM | `server/_core/aiProvider.ts` |
 | 🟡 MEDIUM | `server/_core/auth/session.ts` |
 | 🟡 MEDIUM | `server/_core/auth/strategies/oauth.ts` |

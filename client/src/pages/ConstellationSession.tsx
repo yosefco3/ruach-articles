@@ -1,0 +1,227 @@
+import { useEffect, useRef, useState } from "react";
+import { useLocation, useSearch } from "wouter";
+import {
+  canGoBack,
+  canGoNext,
+  getSpread,
+  goBack,
+  goNext,
+  type ConstellationSession as Session,
+} from "@shared/constellation";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { ConstellationShell } from "./constellation/ConstellationShell";
+import { StepHeader, StepNav, Why } from "./constellation/SessionParts";
+import {
+  ClosingStep,
+  IntentionStep,
+  ObservingStep,
+  SavedStep,
+} from "./constellation/SessionSteps";
+import { TableWorkspace } from "./constellation/TableWorkspace";
+import { spreadFromSearch } from "./constellation/model";
+import { PLACING_LINE, STEP_TITLES } from "./constellation/sessionText";
+import { useConstellationSession } from "./constellation/useConstellationSession";
+
+const HOLD_MS = 300; // לחיצה קצרה משאירה את "איך היה?" פתוח, ולחיצה ארוכה סוגרת בעזיבה
+
+function nextLabel({ step, page, table }: Session): string {
+  switch (step) {
+    case "intention":
+      return "לשולחן";
+    case "placing":
+      return "סיימתי להניח";
+    case "observing":
+      if (page === 0) return "לקלפים";
+      return page < table.placed.length ? "הדמות הבאה" : "לתיקון";
+    case "adjusting":
+      return "לסגירה";
+    case "closing":
+      return ["אמרתי", "הלאה", "לשמירה"][page];
+    case "saved":
+      return "סיום";
+  }
+}
+
+/** סשן שלם, שלב אחרי שלב. נשמר במכשיר בכל שינוי, וממשיך מאותה נקודה אחרי סגירה. */
+export default function ConstellationSession() {
+  useDocumentTitle("סשן | השדה");
+  const [, navigate] = useLocation();
+  const asked = spreadFromSearch(useSearch());
+  const { session, found, unsaved, update, resume, startOver } =
+    useConstellationSession(asked);
+  const [showFirst, setShowFirst] = useState(false);
+
+  // מעבר עמוד מחליף את התוכן: מתחילים מלמעלה, והפוקוס עובר לכותרת החדשה
+  const page = useRef<HTMLDivElement>(null);
+  const place = session && `${session.step}-${session.page}`;
+  const shownPlace = useRef<string | null>(null);
+  useEffect(() => {
+    if (shownPlace.current !== null && place !== shownPlace.current)
+      page.current?.querySelector("h1")?.focus({ preventScroll: true });
+    shownPlace.current = place;
+  }, [place]);
+
+  if (found) {
+    const { step, spreadId } = found;
+    return (
+      <ConstellationShell>
+        <div className="cst-full cst-resume">
+          <h1>הסשן שלך מחכה</h1>
+          <p>
+            {getSpread(spreadId)?.title}, שלב {STEP_TITLES[step]}. הכול נמצא
+            איפה שהשארת אותו.
+          </p>
+          <button type="button" className="cst-go" onClick={resume}>
+            להמשיך
+          </button>
+          <button type="button" className="cst-quiet" onClick={startOver}>
+            למחוק אותו ולהתחיל חדש
+          </button>
+        </div>
+      </ConstellationShell>
+    );
+  }
+  if (!session)
+    return (
+      <ConstellationShell>
+        <div className="cst-full cst-resume">
+          <h1 className="sr-only">סשן</h1>
+          <p className="cst-note">השולחן נפתח</p>
+        </div>
+      </ConstellationShell>
+    );
+
+  const { step } = session;
+  const spread = getSpread(session.spreadId) ?? asked;
+  const props = { session, spread, update };
+  const next = () => {
+    setShowFirst(false);
+    if (step === "saved") navigate("/constellation");
+    else update(s => goNext(s));
+  };
+  const back = () => {
+    setShowFirst(false);
+    update(s => goBack(s));
+  };
+  const onTable = step === "placing" || step === "adjusting";
+
+  return (
+    <ConstellationShell>
+      <div className="cst-full">
+        {onTable ? (
+          <>
+            <h1 className="sr-only">{STEP_TITLES[step]}</h1>
+            <TableWorkspace
+              key={step}
+              table={
+                showFirst
+                  ? { placed: session.initialLayout, waiting: [] }
+                  : session.table
+              }
+              frozen={showFirst}
+              update={change =>
+                update(s => {
+                  const table = change(s.table);
+                  return table === s.table ? s : { ...s, table };
+                })
+              }
+              // הגודל של ההצבה: בתיקון ההוראה תופסת שורה, והשולחן נמוך יותר
+              onSize={size =>
+                update(s =>
+                  s.step !== "placing" ||
+                  (s.tableSize?.width === size.width &&
+                    s.tableSize.height === size.height)
+                    ? s
+                    : { ...s, tableSize: size }
+                )
+              }
+              spread={spread}
+              guide={step === "placing" ? spread.guidance.placing : ""}
+              guideLead={step === "placing" ? PLACING_LINE : undefined}
+              idleBar={<StepHeader step={step} />}
+              lead={
+                step === "adjusting" && (
+                  <div className="cst-lead">
+                    <p>
+                      {showFirst
+                        ? "כך זה היה בהתחלה."
+                        : spread.guidance.adjusting}
+                    </p>
+                    <Why step="adjusting" floating />
+                  </div>
+                )
+              }
+            />
+          </>
+        ) : (
+          <>
+            <div className="cst-bar">
+              <StepHeader step={step} />
+            </div>
+            <div className="cst-page" key={place} ref={page}>
+              <div>
+                {step === "intention" && <IntentionStep {...props} />}
+                {step === "observing" && <ObservingStep {...props} />}
+                {step === "closing" && <ClosingStep {...props} />}
+                {step === "saved" && <SavedStep {...props} unsaved={unsaved} />}
+              </div>
+            </div>
+          </>
+        )}
+        {unsaved && (
+          <p className="cst-unsaved" role="status">
+            הדפדפן הזה לא מאפשר שמירה. הסשן יימחק כשתסגור את העמוד.
+          </p>
+        )}
+        <StepNav
+          next={nextLabel(session)}
+          onNext={next}
+          onBack={canGoBack(session) ? back : undefined}
+          disabled={step !== "saved" && !canGoNext(session)}
+        >
+          {step === "placing" && <Why step="placing" floating />}
+          {step === "adjusting" && (
+            <FirstLayoutButton shown={showFirst} onShow={setShowFirst} />
+          )}
+        </StepNav>
+      </div>
+    </ConstellationShell>
+  );
+}
+
+/** "איך היה?": מחזיקים כדי לראות את ההצבה הראשונה, או לוחצים פעם אחת כדי להשאיר אותה. */
+function FirstLayoutButton({
+  shown,
+  onShow,
+}: {
+  shown: boolean;
+  onShow: (shown: boolean) => void;
+}) {
+  const press = useRef<{ at: number; wasShown: boolean } | null>(null);
+  const release = () => {
+    const p = press.current;
+    press.current = null;
+    if (p && (p.wasShown || Date.now() - p.at > HOLD_MS)) onShow(false);
+  };
+  return (
+    <button
+      type="button"
+      className="cst-hold"
+      aria-pressed={shown}
+      onPointerDown={e => {
+        if (e.button !== 0) return;
+        e.currentTarget.setPointerCapture(e.pointerId);
+        press.current = { at: Date.now(), wasShown: shown };
+        onShow(true);
+      }}
+      onPointerUp={release}
+      onPointerCancel={release}
+      onContextMenu={e => e.preventDefault()}
+      onClick={e => {
+        if (e.detail === 0) onShow(!shown); // מקלדת או קורא מסך
+      }}
+    >
+      איך היה?
+    </button>
+  );
+}

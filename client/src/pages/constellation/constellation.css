@@ -381,7 +381,7 @@ html:has(.cst-full) {
   padding: 0 6px;
   border-bottom: 1px solid var(--line);
 }
-.cst-bar strong,
+.cst .cst-bar .cst-name-button,
 .cst-bar select {
   flex: 1;
   min-width: 0;
@@ -392,8 +392,9 @@ html:has(.cst-full) {
     500 22px/1.2 "Frank Ruhl Libre",
     serif;
 }
-.cst-bar strong {
+.cst .cst-bar .cst-name-button {
   padding: 0 10px;
+  text-align: start;
   color: var(--gold);
 }
 .cst-bar select {
@@ -436,6 +437,12 @@ html:has(.cst-full) {
   overflow: hidden;
   touch-action: none;
   background: var(--felt);
+}
+.cst .cst-board-guide strong {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 500;
+  color: var(--ink);
 }
 .cst .cst-board-guide {
   position: absolute;
@@ -620,6 +627,402 @@ html:has(.cst-full) {
 .cst-name div {
   display: flex;
   justify-content: space-between;
+}
+
+/* הסשן: עמוד לכל שלב, בין הסרגל לכפתורים */
+.cst-work .cst-board {
+  isolation: isolate;
+}
+.cst-work {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.cst-steps {
+  flex: 1;
+  min-width: 0;
+  padding: 0 4px;
+  color: var(--soft);
+  font-size: 16px;
+  line-height: 1.2;
+}
+.cst-steps div {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+}
+.cst-steps i {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--line);
+}
+.cst-steps i[data-on] {
+  background: var(--gold);
+}
+.cst-page {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  user-select: text;
+  -webkit-user-select: text;
+  animation: cst-page-in 320ms var(--ease);
+}
+@keyframes cst-page-in {
+  from {
+    transform: translateX(-20px);
+    opacity: 0;
+  }
+}
+.cst-page > div,
+.cst-figure-page {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+.cst-page > div {
+  min-height: 100%;
+  max-width: 560px;
+  margin: auto;
+  padding: 14px 18px 20px;
+}
+.cst-page h1 {
+  font-size: 28px;
+  color: var(--group);
+}
+.cst-page [data-group] h1,
+.cst-tint {
+  color: var(--group);
+}
+.cst textarea {
+  display: block;
+  width: 100%;
+  padding: 10px 14px;
+  font: inherit;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--felt);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  resize: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.cst textarea::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+.cst-field {
+  display: grid;
+  gap: 6px;
+}
+.cst-name textarea {
+  margin-top: 4px;
+}
+.cst-chips,
+.cst-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cst-links {
+  justify-content: center;
+  gap: 4px 20px;
+}
+.cst-chips button,
+.cst-scale button,
+.cst-hold {
+  border: 1px solid var(--line);
+  padding: 0 12px;
+  font-size: 16px;
+}
+.cst-chips [aria-pressed="true"],
+.cst-scale [aria-pressed="true"],
+.cst-hold[aria-pressed="true"] {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.cst-hold {
+  touch-action: none;
+}
+.cst-scale {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.cst-scale button {
+  padding: 0;
+}
+.cst-scale-ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  color: var(--soft);
+  font-size: 16px;
+}
+.cst .cst-link {
+  min-width: 44px;
+  color: var(--soft);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 4px;
+}
+.cst .cst-why {
+  padding-inline-start: 12px;
+  border-inline-start: 2px solid var(--gold);
+  color: var(--soft);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.cst .cst-question {
+  font:
+    400 20px/1.4 "Frank Ruhl Libre",
+    serif;
+}
+.cst .cst-facts {
+  display: grid;
+  gap: 6px;
+  line-height: 1.45;
+}
+.cst-eran {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  color: var(--soft);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.cst-eran a {
+  display: inline-block;
+  min-height: 0;
+  padding: 10px 4px;
+  margin: -10px -4px;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.cst-mini {
+  position: relative;
+  overflow: hidden;
+  background: var(--felt);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.cst-mini span {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  margin: -13px;
+}
+.cst-mini i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid var(--gold);
+  background-repeat: no-repeat;
+  background-origin: border-box;
+}
+.cst-mini [data-on] i {
+  box-shadow: 0 0 0 3px var(--ink);
+}
+.cst-mini b {
+  position: absolute;
+  inset: -9px;
+}
+.cst-mini b::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 8px;
+  height: 7px;
+  margin-left: -4px;
+  background: var(--gold);
+  clip-path: polygon(50% 0, 100% 100%, 50% 76%, 0 100%);
+}
+.cst-overview .cst-mini {
+  height: min(38vh, 300px);
+  max-width: 100%;
+  margin: auto;
+}
+.cst-hero {
+  display: flex;
+  gap: 14px;
+  height: min(30vh, 220px);
+}
+.cst-hero img {
+  width: auto;
+  height: 100%;
+  border-radius: 12px;
+}
+.cst-hero .cst-mini {
+  height: 100%;
+  max-width: 60%;
+}
+.cst-hero img,
+.cst-center img,
+.cst-say {
+  animation: cst-turn 520ms var(--ease);
+}
+@keyframes cst-turn {
+  from {
+    transform: perspective(700px) rotateY(80deg);
+    opacity: 0;
+  }
+}
+.cst-page .cst-note-button {
+  width: 100%;
+  padding: 10px 14px;
+  text-align: start;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--soft);
+  border: 1px solid var(--line);
+}
+.cst-page .cst-note-button[data-filled] {
+  color: var(--ink);
+}
+.cst-page summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--soft);
+  cursor: pointer;
+}
+.cst-page summary::before {
+  content: "+";
+  width: 1.2em;
+}
+.cst-page [open] summary::before {
+  content: "\2212";
+}
+.cst-page details p + p {
+  margin-top: 10px;
+}
+.cst-center {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  text-align: center;
+  padding: 3vh 0 6px;
+}
+.cst-center img {
+  width: auto;
+  height: min(40vh, 300px);
+  border-radius: 12px;
+}
+.cst-page .cst-say {
+  font-size: 36px;
+  line-height: 1.3;
+}
+.cst-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.cst-pair figure {
+  margin: 0;
+}
+.cst-pair figcaption {
+  margin-top: 4px;
+  color: var(--soft);
+  font-size: 16px;
+}
+.cst .cst-sheet .cst-sentences {
+  list-style: none;
+  padding: 0 18px 26px;
+}
+.cst-sheet .cst-sentences li {
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+.cst-sentences button {
+  width: 100%;
+  padding: 10px 0;
+  text-align: start;
+  color: var(--group);
+  font:
+    400 20px/1.35 "Frank Ruhl Libre",
+    serif;
+}
+.cst-lead {
+  flex: none;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 18px;
+  border-bottom: 1px solid var(--line);
+  line-height: 1.5;
+}
+.cst-step-nav {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px 12px calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+}
+.cst-page ~ .cst-step-nav {
+  padding-inline: max(12px, calc((100% - 560px) / 2 + 12px));
+}
+/* ההסבר הצף: מעל הכפתורים בהצבה, מתחת להוראה בתיקון */
+.cst .cst-step-nav {
+  position: relative;
+  z-index: 2;
+}
+.cst [data-floating] .cst-why {
+  position: absolute;
+  inset-inline: 0;
+  padding: 14px 18px;
+  text-align: start;
+  background: var(--panel);
+  border: 0;
+  border-bottom: 1px solid var(--line);
+}
+.cst-step-nav [data-floating] .cst-why {
+  bottom: 100%;
+}
+.cst-lead [data-floating] .cst-why {
+  top: 100%;
+}
+.cst-step-nav > * {
+  flex: none;
+}
+.cst-step-nav > div {
+  flex: 0 1 auto;
+  text-align: center;
+}
+.cst .cst-step-nav .cst-go {
+  padding: 0 20px;
+}
+.cst button:disabled {
+  opacity: 0.4;
+}
+.cst .cst-unsaved {
+  flex: none;
+  padding: 8px 18px;
+  font-size: 16px;
+  line-height: 1.4;
+  background: var(--panel);
+}
+.cst-resume {
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  max-width: 480px;
+  margin: auto;
+}
+.cst-resume h1 {
+  font-size: 30px;
+  color: var(--gold);
+}
+.cst-resume button {
+  justify-content: center;
 }
 
 @media (prefers-reduced-motion: reduce) {

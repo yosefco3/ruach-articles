@@ -3,6 +3,8 @@
  * הסשנים נשמרים רק במכשיר של המשתמש, ולכן Session הוא גם מבנה הגיבוי ב-JSON.
  */
 
+import type { Size, TableState } from "./table";
+
 export type CardGroup = "figure" | "movement" | "resource" | "sentence";
 
 /** החלק של התמונה שמוצג בעיגול על השולחן. כל הערכים הם חלק מרוחב התמונה. */
@@ -63,10 +65,13 @@ export interface ConstellationSession {
   createdAt: number;
   updatedAt: number;
   step: SessionStep; // כדי להמשיך מאותה נקודה אחרי סגירה
+  page: number; // העמוד בתוך השלב: הדמות בהתבוננות, או החלק של הסגירה
   spreadId: string;
   intention: string;
-  initialLayout: Placement[];
-  finalLayout: Placement[];
+  table: TableState; // השולחן כמו שהוא עכשיו, כולל הדמויות שעוד מחכות
+  tableSize: Size | null; // גודל השולחן במסך: המרחקים והזוויות מחושבים לפיו
+  initialLayout: Placement[]; // כמו שהונח, לפני התיקון
+  finalLayout: Placement[]; // ריק עד סוף התיקון
   sentenceCardIds: string[];
   sentenceTargetId?: string; // Placement.id של הדמות שאליה אומרים את המשפט
   resourceCardId?: string;
