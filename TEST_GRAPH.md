@@ -1,16 +1,16 @@
 # Test Coverage Graph
 
-_נוצר אוטומטית ב: 2026-11-07 20:54_
+_נוצר אוטומטית ב: 2026-12-12 16:03_
 
 ## סיכום / Summary
 
 | מדד / Metric | ערך / Value |
 |---|---|
-| קבצי קוד / source files | 257 |
+| קבצי קוד / source files | 265 |
 | מכוסים / covered | 76 |
-| ללא טסט / uncovered | 181 |
-| כיסוי / coverage | 29% ↑2% |
-| טסטים עוברים / passing | 838 ✅ |
+| ללא טסט / uncovered | 189 |
+| כיסוי / coverage | 28% ↓1% |
+| טסטים עוברים / passing | 857 ✅ |
 | טסטים נכשלים / failing | 0 ❌ |
 
 ## מיפוי קוד → טסטים / Source → Tests
@@ -28,7 +28,9 @@ _נוצר אוטומטית ב: 2026-11-07 20:54_
 | `(no source found for auth.logout.test.ts)` | `server/auth.logout.test.ts` |
 | `(no source found for categories-newsletter.test.ts)` | `server/categories-newsletter.test.ts` |
 | `(no source found for commerce-readiness.test.ts)` | `server/commerce-readiness.test.ts` |
+| `(no source found for constellation.test.ts)` | `shared/constellation/constellation.test.ts` |
 | `(no source found for contact-email.test.ts)` | `server/contact-email.test.ts` |
+| `(no source found for contact-escape.test.ts)` | `server/contact-escape.test.ts` |
 | `(no source found for dev-environment-integration.test.ts)` | `server/dev-environment-integration.test.ts` |
 | `(no source found for docker-mysql.test.ts)` | `server/docker-mysql.test.ts` |
 | `(no source found for env-files.test.ts)` | `server/env-files.test.ts` |
@@ -298,6 +300,12 @@ _נוצר אוטומטית ב: 2026-11-07 20:54_
 | 🟡 MEDIUM | `server/test-helpers/trpc.ts` |
 | 🟡 MEDIUM | `server/upload.ts` |
 | 🟡 MEDIUM | `shared/const.ts` |
+| 🟡 MEDIUM | `shared/constellation/cards/figures.ts` |
+| 🟡 MEDIUM | `shared/constellation/cards/movements.ts` |
+| 🟡 MEDIUM | `shared/constellation/cards/resources.ts` |
+| 🟡 MEDIUM | `shared/constellation/cards/sentences.ts` |
+| 🟡 MEDIUM | `shared/constellation/draw.ts` |
+| 🟡 MEDIUM | `shared/constellation/spreads.ts` |
 | 🟡 MEDIUM | `shared/derech.ts` |
 | 🟡 MEDIUM | `shared/iching/hexagrams.ts` |
 | 🟡 MEDIUM | `shared/iching/trigrams.ts` |
@@ -310,6 +318,8 @@ _נוצר אוטומטית ב: 2026-11-07 20:54_
 | ⚪ LOW | `server/_core/types/cookie.d.ts` |
 | ⚪ LOW | `server/_core/types/manusTypes.ts` |
 | ⚪ LOW | `server/db/index.ts` |
+| ⚪ LOW | `shared/constellation/index.ts` |
+| ⚪ LOW | `shared/constellation/types.ts` |
 | ⚪ LOW | `shared/iching/index.ts` |
 | ⚪ LOW | `shared/tarot/index.ts` |
 | ⚪ LOW | `shared/types.ts` |
