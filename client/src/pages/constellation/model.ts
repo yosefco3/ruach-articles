@@ -1,10 +1,15 @@
-/** לוגיקה טהורה של מסך החפיסה: קבוצות, חיפוש וחיתוך התמונה לעיגול של דמות על השולחן. */
+/** לוגיקה טהורה של המסכים: קבוצות וחיפוש בחפיסה, חיתוך התמונה לעיגול, שמות וכיוונים בשולחן. */
 import {
   ALL_CARDS,
+  FIGURES,
+  GAZE_STEP,
   getCard,
+  getSpread,
+  snapAngle,
   type CardFocus,
   type CardGroup,
   type ConstellationCard,
+  type Spread,
 } from "@shared/constellation";
 
 export const GROUPS: readonly { id: CardGroup; title: string }[] = [
@@ -41,4 +46,40 @@ export function focusBackground({ x, y, size }: CardFocus) {
     backgroundSize: `${100 / size}% auto`,
     backgroundPosition: `${pct(x, 1)}% ${pct(y, IMAGE_RATIO)}%`,
   };
+}
+
+/** השם שמוצג ליד הדמות: השם האישי, ובלעדיו שם הקלף. */
+export function figureName(figure: { cardId: string; label?: string }): string {
+  return figure.label ?? getCard(figure.cardId)?.title ?? "";
+}
+
+const GAZE_WORDS = [
+  "למעלה",
+  "למעלה וימינה",
+  "ימינה",
+  "למטה וימינה",
+  "למטה",
+  "למטה ושמאלה",
+  "שמאלה",
+  "למעלה ושמאלה",
+];
+
+/** כיוון החץ במילים, לקוראי מסך. */
+export function gazeWords(rotation: number): string {
+  return GAZE_WORDS[snapAngle(rotation) / GAZE_STEP];
+}
+
+/** הדמויות להוספה: קודם ההצעות של הפריסה, ואחריהן השאר לפי סדר החפיסה. */
+export function figuresToAdd(spread: Spread): ConstellationCard[] {
+  const suggested = spread.optionalFigures;
+  return [
+    ...FIGURES.filter(c => suggested.includes(c.id)),
+    ...FIGURES.filter(c => !suggested.includes(c.id)),
+  ];
+}
+
+/** הפריסה לפי ה-query string (?spread=lineage). ברירת המחדל היא "אמא". */
+export function spreadFromSearch(search: string): Spread {
+  const id = new URLSearchParams(search).get("spread") ?? "";
+  return getSpread(id) ?? getSpread("mother")!;
 }

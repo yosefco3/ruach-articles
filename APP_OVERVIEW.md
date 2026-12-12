@@ -72,6 +72,11 @@ Full-stack: React frontend + Express/tRPC backend מעל MySQL, SSR מלא.
 - `shared/constellation/` — **"השדה", כלי קונסטלציה משפחתית (בבנייה)**: טיפוסים,
   חפיסה של 80 קלפים (20 דמויות, 25 תנועות נפש, 15 משאבים, 20 משפטי ריפוי בלי תמונה), 7 פריסות (`spreads.ts`) ושליפה (`deal`/`shuffled` על `secureRng` של הטארוט). סשנים יישמרו רק במכשיר, בלי DB.
   האיורים ב-`client/public/constellation-cards/<id>.webp` (2:3).
+- `shared/constellation/table.ts` — **גאומטריית השולחן ופעולות על הדמויות** (טהור): מיקום יחסי 0..1 בתוך
+  `TABLE_INSET`, snap ל-45°, `TableState {placed, waiting}` ופעולות (`moveFigure`, `turnFigure`, ...).
+- `client/src/pages/ConstellationTable.tsx` + `pages/constellation/TableBoard.tsx` — `/constellation/table`
+  (`?spread=lineage`): השולחן האינטראקטיבי על כל המסך. אין סרגל אתר ופוטר (`FULL_SCREEN_PATHS` ב-`App.tsx`).
+  `TableBoard` הוא רכיב מבוקר (`table`, `update`) בלי שמירה, מוכן לזרימת הסשן. לא מקושר, `noindex`.
 - `client/src/pages/Constellation{Intro,Deck}.tsx` + `pages/constellation/` — `/constellation` (פתיחה בשלושה מסכים מעל
   שולחן הדגמה) ו-`/constellation/cards` (80 הקלפים במדפים, חיפוש, קלף פתוח ב-`?card=id`). לא מקושרים, `noindex`, לא ב-sitemap.
   ה-CSS מוטבע דרך `ConstellationShell` (`?inline`) כדי שה-SSR יגיע מעוצב.
@@ -266,6 +271,7 @@ _TODO: לאמת את מעברי הסטטוס מול הקוד._
 ## היסטוריית שינויים משמעותיים / Significant change history
 | תאריך / Date | שינוי / Change | קבצים עיקריים / Key files |
 |---|---|---|
+| 2026-12-12 | **Constellation table (M2)**: unlisted, `noindex` `/constellation/table`, full screen without the site header. Drag a figure, turn it with a ring of eight directions or two fingers, add, name and remove figures, the same card twice; tap, button and keyboard paths for everything. Positions are stored 0..1 inside the standing area. Nothing is saved yet. | `shared/constellation/table.ts`, `client/src/pages/ConstellationTable.tsx`, `client/src/pages/constellation/{TableBoard,TableDialogs,Sheet}.tsx`, `client/src/App.tsx`, `server/seo.ts` |
 | 2026-12-12 | **Constellation pages (M1)**: unlisted, `noindex` `/constellation` (three-screen beginner intro; the figures move on one demo table) and `/constellation/cards` (shelves per group, search, card in a native `<dialog>` bound to `?card=id`, so the phone's back button closes it). Always dark, scoped CSS inlined for SSR. +11 tests. | `client/src/pages/Constellation{Intro,Deck}.tsx`, `client/src/pages/constellation/`, `client/src/routes/{lazy,public}.ts(x)`, `server/seo.ts` |
 | 2026-12-12 | **Constellation deck, part 2**: the 15 resource cards (illustrated), the 20 healing sentences (text only) and the 7 spreads (required/optional figures, intention prompt and example, guidance per session step, `getSpread`). The 80-card deck is complete. Still no page or route. +5 tests. | `shared/constellation/{spreads,types,index}.ts`, `shared/constellation/cards/`, `client/public/constellation-cards/` |
 | 2026-12-12 | **Constellation deck, part 1** (`feature-prompts/constellation/`): types, the 20 figure and 25 soul-movement cards (plain sentence, systemic text, questions, image, table crop) and the shuffle/deal functions. No page or route yet. +11 tests. | `shared/constellation/`, `client/public/constellation-cards/` |

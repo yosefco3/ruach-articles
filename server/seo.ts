@@ -345,6 +345,10 @@ const STATIC_ROUTE_SEO: Record<string, SeoData> = {
     "/constellation/cards",
     "הקלפים | השדה"
   ),
+  "/constellation/table": constellationSeo(
+    "/constellation/table",
+    "השולחן | השדה"
+  ),
 };
 
 // ─── /derech FAQPage (GEO) ──────────────────────────────────────────────────
@@ -488,6 +492,7 @@ const STATIC_PUBLIC_PATHS = new Set([
   "/tarot/guide",
   "/constellation",
   "/constellation/cards",
+  "/constellation/table",
 ]);
 
 function isProfilePath(pathname: string): boolean {

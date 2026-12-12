@@ -3,12 +3,27 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { renderToString } from "react-dom/server";
 import { Router } from "wouter";
-import { ALL_CARDS, FIGURES, getCard } from "@shared/constellation";
+import {
+  ALL_CARDS,
+  FIGURES,
+  SPREADS,
+  getCard,
+  getSpread,
+} from "@shared/constellation";
 import ConstellationDeck from "../ConstellationDeck";
 import ConstellationIntro from "../ConstellationIntro";
+import ConstellationTable from "../ConstellationTable";
 import { CardText } from "./CardSheet";
 import { INTRO_FIGURES, INTRO_STEPS, SIGNS } from "./content";
-import { cardFromSearch, focusBackground, searchDeck } from "./model";
+import {
+  cardFromSearch,
+  figureName,
+  figuresToAdd,
+  focusBackground,
+  gazeWords,
+  searchDeck,
+  spreadFromSearch,
+} from "./model";
 
 const render = (node: React.ReactNode, ssrPath: string) =>
   renderToString(<Router ssrPath={ssrPath}>{node}</Router>);
@@ -75,6 +90,49 @@ describe("constellation intro", () => {
     expect(html).toContain(INTRO_STEPS[0].title);
     expect(html).toContain('href="/constellation/cards"');
     expect(html).toContain(INTRO_STEPS[0].scene.alt);
+  });
+});
+
+describe("constellation table page", () => {
+  it("server-renders the bar and the guidance, and leaves the figures to the browser", () => {
+    const mother = getSpread("mother")!;
+    for (const path of [
+      "/constellation/table",
+      "/constellation/table?spread=lineage", // הפריסה מהכתובת נקראת רק אחרי ה-hydration
+    ]) {
+      const html = render(<ConstellationTable />, path);
+      expect(html).toContain(mother.guidance.placing);
+      expect(html).toContain('href="/constellation"');
+      expect(html).not.toContain("data-figure=");
+      expect(html).not.toContain("<dialog");
+    }
+  });
+
+  it("reads the spread from the URL, with mother as the default", () => {
+    expect(spreadFromSearch("?spread=lineage").id).toBe("lineage");
+    expect(spreadFromSearch("spread=nope").id).toBe("mother");
+    expect(spreadFromSearch("").id).toBe("mother");
+  });
+
+  it("offers every figure once, the spread's suggestions first", () => {
+    for (const spread of SPREADS) {
+      const ids = figuresToAdd(spread).map(c => c.id);
+      expect(new Set(ids).size).toBe(FIGURES.length);
+      expect(ids.slice(0, spread.optionalFigures.length).sort()).toEqual(
+        [...spread.optionalFigures].sort()
+      );
+    }
+  });
+
+  it("names a figure by its personal name, or by its card", () => {
+    expect(figureName({ cardId: "brother", label: "דני" })).toBe("דני");
+    expect(figureName({ cardId: "brother" })).toBe("אח");
+    expect([0, 90, 225, 315].map(gazeWords)).toEqual([
+      "למעלה",
+      "ימינה",
+      "למטה ושמאלה",
+      "למעלה ושמאלה",
+    ]);
   });
 });
 

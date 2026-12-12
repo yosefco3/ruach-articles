@@ -1,16 +1,16 @@
 # Test Coverage Graph
 
-_נוצר אוטומטית ב: 2026-12-12 16:16_
+_נוצר אוטומטית ב: 2026-12-12 16:40_
 
 ## סיכום / Summary
 
 | מדד / Metric | ערך / Value |
 |---|---|
-| קבצי קוד / source files | 272 |
-| מכוסים / covered | 76 |
-| ללא טסט / uncovered | 196 |
-| כיסוי / coverage | 27% ↓1% |
-| טסטים עוברים / passing | 868 ✅ |
+| קבצי קוד / source files | 277 |
+| מכוסים / covered | 77 |
+| ללא טסט / uncovered | 200 |
+| כיסוי / coverage | 27% →0% |
+| טסטים עוברים / passing | 884 ✅ |
 | טסטים נכשלים / failing | 0 ❌ |
 
 ## מיפוי קוד → טסטים / Source → Tests
@@ -123,6 +123,7 @@ _נוצר אוטומטית ב: 2026-12-12 16:16_
 | `shared/articleUrl.ts` | `shared/articleUrl.test.ts` |
 | `shared/books.ts` | `shared/books.test.ts` |
 | `shared/commerceReadiness.ts` | `shared/commerceReadiness.test.ts` |
+| `shared/constellation/table.ts` | `shared/constellation/table.test.ts` |
 | `shared/iching/cast.ts` | `shared/iching/cast.test.ts` |
 | `shared/legacySlugs.ts` | `shared/legacySlugs.test.ts` |
 | `shared/questionHint.ts` | `shared/questionHint.test.ts` |
@@ -247,6 +248,7 @@ _נוצר אוטומטית ב: 2026-12-12 16:16_
 | 🟡 MEDIUM | `client/src/pages/BooksIndex.tsx` |
 | 🟡 MEDIUM | `client/src/pages/ConstellationDeck.tsx` |
 | 🟡 MEDIUM | `client/src/pages/ConstellationIntro.tsx` |
+| 🟡 MEDIUM | `client/src/pages/ConstellationTable.tsx` |
 | 🟡 MEDIUM | `client/src/pages/Contact.tsx` |
 | 🟡 MEDIUM | `client/src/pages/Derech.tsx` |
 | 🟡 MEDIUM | `client/src/pages/EventPage.tsx` |
@@ -264,7 +266,10 @@ _נוצר אוטומטית ב: 2026-12-12 16:16_
 | 🟡 MEDIUM | `client/src/pages/UserProfile.tsx` |
 | 🟡 MEDIUM | `client/src/pages/constellation/CardSheet.tsx` |
 | 🟡 MEDIUM | `client/src/pages/constellation/ConstellationShell.tsx` |
+| 🟡 MEDIUM | `client/src/pages/constellation/Sheet.tsx` |
 | 🟡 MEDIUM | `client/src/pages/constellation/Table.tsx` |
+| 🟡 MEDIUM | `client/src/pages/constellation/TableBoard.tsx` |
+| 🟡 MEDIUM | `client/src/pages/constellation/TableDialogs.tsx` |
 | 🟡 MEDIUM | `client/src/pages/constellation/content.ts` |
 | 🟡 MEDIUM | `client/src/pages/constellation/model.ts` |
 | 🟡 MEDIUM | `server/_core/aiProvider.ts` |

@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef } from "react";
 import type { ConstellationCard } from "@shared/constellation";
+import { Sheet } from "./Sheet";
 
 /** תוכן הקלף: שורה למתחילים, השכבה המערכתית והשאלות. */
 export function CardText({ card }: { card: ConstellationCard }) {
@@ -18,7 +18,7 @@ export function CardText({ card }: { card: ConstellationCard }) {
   );
 }
 
-/** קלף פתוח שעולה מלמטה. `<dialog>` נותן לכידת פוקוס, Escape והחזרת הפוקוס לקלף שנלחץ. */
+/** קלף פתוח שעולה מלמטה. */
 export function CardSheet({
   card,
   onClose,
@@ -26,28 +26,8 @@ export function CardSheet({
   card: ConstellationCard;
   onClose: () => void;
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  // layout effect: הניקוי רץ לפני שה-dialog יוצא מה-DOM, ולכן close() מחזיר את הפוקוס לקלף
-  useLayoutEffect(() => {
-    const dialog = ref.current;
-    if (dialog && !dialog.open) dialog.showModal();
-    return () => dialog?.close();
-  }, []);
-
   return (
-    <dialog
-      ref={ref}
-      className="cst-sheet"
-      data-group={card.group}
-      aria-labelledby="cst-sheet-title"
-      onCancel={e => {
-        e.preventDefault();
-        onClose();
-      }}
-      onClick={e => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
+    <Sheet labelledBy="cst-sheet-title" group={card.group} onClose={onClose}>
       <div className="cst-sheet-body">
         <button type="button" className="cst-quiet" onClick={onClose}>
           סגירה
@@ -65,6 +45,6 @@ export function CardSheet({
         </div>
         <CardText card={card} />
       </div>
-    </dialog>
+    </Sheet>
   );
 }
