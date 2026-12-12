@@ -1,16 +1,16 @@
 # Test Coverage Graph
 
-_נוצר אוטומטית ב: 2026-12-12 16:03_
+_נוצר אוטומטית ב: 2026-12-12 16:16_
 
 ## סיכום / Summary
 
 | מדד / Metric | ערך / Value |
 |---|---|
-| קבצי קוד / source files | 265 |
+| קבצי קוד / source files | 272 |
 | מכוסים / covered | 76 |
-| ללא טסט / uncovered | 189 |
-| כיסוי / coverage | 28% ↓1% |
-| טסטים עוברים / passing | 857 ✅ |
+| ללא טסט / uncovered | 196 |
+| כיסוי / coverage | 27% ↓1% |
+| טסטים עוברים / passing | 868 ✅ |
 | טסטים נכשלים / failing | 0 ❌ |
 
 ## מיפוי קוד → טסטים / Source → Tests
@@ -28,6 +28,7 @@ _נוצר אוטומטית ב: 2026-12-12 16:03_
 | `(no source found for auth.logout.test.ts)` | `server/auth.logout.test.ts` |
 | `(no source found for categories-newsletter.test.ts)` | `server/categories-newsletter.test.ts` |
 | `(no source found for commerce-readiness.test.ts)` | `server/commerce-readiness.test.ts` |
+| `(no source found for constellation-pages.test.tsx)` | `client/src/pages/constellation/constellation-pages.test.tsx` |
 | `(no source found for constellation.test.ts)` | `shared/constellation/constellation.test.ts` |
 | `(no source found for contact-email.test.ts)` | `server/contact-email.test.ts` |
 | `(no source found for contact-escape.test.ts)` | `server/contact-escape.test.ts` |
@@ -244,6 +245,8 @@ _נוצר אוטומטית ב: 2026-12-12 16:03_
 | 🟡 MEDIUM | `client/src/pages/ArticlePage.tsx` |
 | 🟡 MEDIUM | `client/src/pages/BookPage.tsx` |
 | 🟡 MEDIUM | `client/src/pages/BooksIndex.tsx` |
+| 🟡 MEDIUM | `client/src/pages/ConstellationDeck.tsx` |
+| 🟡 MEDIUM | `client/src/pages/ConstellationIntro.tsx` |
 | 🟡 MEDIUM | `client/src/pages/Contact.tsx` |
 | 🟡 MEDIUM | `client/src/pages/Derech.tsx` |
 | 🟡 MEDIUM | `client/src/pages/EventPage.tsx` |
@@ -259,6 +262,11 @@ _נוצר אוטומטית ב: 2026-12-12 16:03_
 | 🟡 MEDIUM | `client/src/pages/Terms.tsx` |
 | 🟡 MEDIUM | `client/src/pages/Unsubscribe.tsx` |
 | 🟡 MEDIUM | `client/src/pages/UserProfile.tsx` |
+| 🟡 MEDIUM | `client/src/pages/constellation/CardSheet.tsx` |
+| 🟡 MEDIUM | `client/src/pages/constellation/ConstellationShell.tsx` |
+| 🟡 MEDIUM | `client/src/pages/constellation/Table.tsx` |
+| 🟡 MEDIUM | `client/src/pages/constellation/content.ts` |
+| 🟡 MEDIUM | `client/src/pages/constellation/model.ts` |
 | 🟡 MEDIUM | `server/_core/aiProvider.ts` |
 | 🟡 MEDIUM | `server/_core/auth/session.ts` |
 | 🟡 MEDIUM | `server/_core/auth/strategies/oauth.ts` |

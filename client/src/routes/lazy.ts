@@ -23,6 +23,8 @@ export const LazyTarot = lazy(() => import("../pages/TarotReading"));
 export const LazyTarotDeck = lazy(() => import("../pages/TarotDeckGallery"));
 export const LazyTarotCard = lazy(() => import("../pages/TarotCardPage"));
 export const LazyTarotGuide = lazy(() => import("../pages/TarotGuide"));
+export const LazyConstellation = lazy(() => import("../pages/ConstellationIntro"));
+export const LazyConstellationDeck = lazy(() => import("../pages/ConstellationDeck"));
 
 // ── Admin pages (separate chunk) ──────────────────────────
 export const LazyAdminPage = lazy(() => import("../pages/AdminPage"));

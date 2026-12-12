@@ -1,0 +1,363 @@
+/* "השדה": שולחן כהה בכל ערכת צבעים. הצבעים הם של המצב הכהה באתר, ועוד צבע לכל קבוצה. */
+.cst {
+  --bg: oklch(0.14 0.018 55);
+  --felt: oklch(0.115 0.016 55);
+  --panel: oklch(0.18 0.02 55);
+  --ink: oklch(0.92 0.012 80);
+  --soft: oklch(0.77 0.02 75);
+  --line: oklch(1 0 0 / 0.14);
+  --gold: oklch(0.76 0.1 78);
+  --group: var(--gold);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 17px;
+  line-height: 1.65;
+  margin-bottom: -4rem; /* הרווח שמעל הפוטר של האתר */
+}
+.cst [data-group="movement"] {
+  --group: oklch(0.7 0.12 22);
+}
+.cst [data-group="resource"] {
+  --group: oklch(0.76 0.09 120);
+}
+.cst [data-group="sentence"] {
+  --group: oklch(0.78 0.06 230);
+}
+.cst h1,
+.cst h2 {
+  font-weight: 500;
+  line-height: 1.2;
+  margin: 0;
+  text-wrap: balance;
+}
+.cst h1:focus {
+  outline: none;
+}
+.cst p {
+  margin: 0;
+}
+.cst ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.cst button,
+.cst a {
+  min-height: 44px;
+  border-radius: 8px;
+  transition: opacity 120ms;
+}
+.cst button:active,
+.cst a:active {
+  opacity: 0.65;
+}
+.cst :focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.cst-note {
+  color: var(--soft);
+  font-size: 16px;
+}
+.cst-quiet,
+.cst-go {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 12px;
+}
+.cst-quiet {
+  color: var(--soft);
+}
+.cst .cst-go {
+  min-height: 50px;
+  padding: 0 26px;
+  font-weight: 500;
+  background: var(--gold);
+  color: oklch(0.2 0.03 60);
+}
+
+/* השולחן */
+.cst-table {
+  position: relative;
+  overflow: hidden;
+  container-type: size;
+  background: var(--felt);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.cst-token {
+  --d: 64px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--d);
+  height: var(--d);
+  transform: translate(
+    calc(var(--x) * 100cqw - var(--d) / 2),
+    calc(var(--y) * 100cqh - var(--d) / 2)
+  );
+  transition:
+    transform 900ms var(--ease),
+    opacity 420ms;
+}
+.cst-token i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  background-repeat: no-repeat;
+  background-origin: border-box;
+}
+.cst-token b {
+  position: absolute;
+  inset: -17px;
+  transform: rotate(var(--gaze));
+  transition: transform 900ms var(--ease);
+}
+.cst-token b::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 15px;
+  height: 13px;
+  margin-left: -7.5px;
+  background: var(--gold);
+  clip-path: polygon(50% 0, 100% 100%, 50% 76%, 0 100%);
+}
+.cst-token span {
+  position: absolute;
+  top: calc(100% + 21px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 16px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+/* הפתיחה: ממלאת את המסך מתחת לסרגל של האתר (4rem) */
+.cst-intro {
+  min-height: calc(100svh - 4rem - 1px);
+  max-width: 620px;
+  margin: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+}
+.cst-intro .cst-table {
+  flex: 1 1 0;
+  min-height: 270px;
+}
+.cst-intro-text {
+  padding: 18px 8px 4px;
+  min-height: 250px;
+}
+.cst-intro-text h1 {
+  font-size: 31px;
+  color: var(--gold);
+  margin-bottom: 10px;
+}
+.cst-intro-text .cst-note {
+  margin-top: 10px;
+}
+.cst-intro-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+}
+.cst-signs {
+  display: flex;
+  gap: 8px;
+  margin: 4px 0 10px;
+}
+.cst-signs button {
+  flex: 1;
+  border: 1px solid var(--line);
+  padding: 0 6px;
+  font-size: 16px;
+}
+.cst-signs [aria-pressed="true"] {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+/* החפיסה */
+.cst-deck {
+  max-width: 1120px;
+  margin: auto;
+  padding: 16px 0 48px;
+}
+.cst-deck-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 16px;
+}
+.cst-deck-head h1 {
+  font-size: 30px;
+}
+.cst-deck input {
+  display: block;
+  width: calc(100% - 32px);
+  max-width: 480px;
+  min-height: 46px;
+  margin: 8px 16px;
+  padding: 0 14px;
+  color: inherit;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.cst-deck input::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+.cst-deck > .cst-note {
+  padding: 12px 16px;
+}
+.cst-deck section {
+  margin-top: 24px;
+}
+.cst-deck section h2 {
+  font-size: 23px;
+  color: var(--group);
+  padding: 0 16px 10px;
+}
+.cst-shelf {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding: 16px;
+  scrollbar-width: none;
+}
+.cst .cst-shelf {
+  padding: 4px 16px 8px;
+}
+.cst-shelf li {
+  flex: 0 0 128px;
+  scroll-snap-align: start;
+}
+.cst-shelf button {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  text-align: center;
+  font-size: 16px;
+  line-height: 1.3;
+}
+.cst-shelf img,
+.cst-words {
+  width: 128px;
+  height: 192px;
+  border-radius: 10px;
+}
+.cst-shelf img {
+  margin-bottom: 7px;
+  background: var(--panel);
+}
+.cst-shelf button > span:not(.cst-words) {
+  width: 100%;
+}
+.cst-words {
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  border: 1px solid var(--group);
+  color: var(--group);
+  font:
+    400 18px/1.3 "Frank Ruhl Libre",
+    serif;
+}
+@media (min-width: 760px) {
+  .cst-shelf {
+    flex-wrap: wrap;
+    gap: 20px 16px;
+    overflow: visible;
+  }
+}
+
+/* הקלף הפתוח */
+html:has(.cst-sheet[open]) {
+  overflow: hidden;
+}
+.cst-sheet {
+  width: 100%;
+  max-width: 560px;
+  max-height: 88dvh;
+  margin: auto auto 0;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: 18px 18px 0 0;
+  background: var(--panel);
+  color: var(--ink);
+}
+.cst-sheet::backdrop {
+  background: oklch(0.08 0.01 55 / 0.72);
+}
+.cst-sheet[open] {
+  animation: cst-up 420ms var(--ease);
+}
+@keyframes cst-up {
+  from {
+    transform: translateY(14%);
+    opacity: 0;
+  }
+}
+.cst-sheet-body {
+  padding: 8px 20px 34px;
+}
+.cst-sheet-body > .cst-quiet {
+  margin-inline-start: -12px;
+}
+.cst-sheet-top {
+  display: grid;
+  grid-template-columns: 46% 1fr;
+  gap: 18px;
+  align-items: end;
+  margin-bottom: 16px;
+}
+.cst-sheet img {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+.cst-sheet h2 {
+  font-size: 30px;
+  color: var(--group);
+}
+.cst-sheet h2.cst-sentence {
+  font-size: 32px;
+  line-height: 1.35;
+  padding: 14px 0 12px;
+}
+.cst-sheet h3 {
+  font:
+    500 16px/1.4 Heebo,
+    sans-serif;
+  color: var(--group);
+  margin: 22px 0 4px;
+}
+.cst .cst-sheet ul {
+  list-style: disc;
+  padding-inline-start: 20px;
+}
+.cst-sheet li {
+  margin: 8px 0;
+}
+.cst-plain {
+  font-size: 19px;
+  line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cst *,
+  .cst-sheet[open] {
+    transition: none !important;
+    animation: none !important;
+  }
+}
