@@ -313,6 +313,22 @@ export const tarotAiUsage = mysqlTable(
 export type TarotAiUsage = typeof tarotAiUsage.$inferSelect;
 export type InsertTarotAiUsage = typeof tarotAiUsage.$inferInsert;
 
+/** מונה פירושי ה-AI של "השדה" לכל משתמש בחודש. הסשן עצמו לא מגיע לשרת. */
+export const constellationAiUsage = mysqlTable(
+  "constellationAiUsage",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    userId: int("userId").notNull(), // → users.id
+    monthYear: varchar("monthYear", { length: 7 }).notNull(), // "YYYY-MM"
+    usageCount: int("usageCount").default(0).notNull(),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  },
+  (t) => ({
+    uniqUserMonth: unique("uniq_constellation_usage_user_month").on(t.userId, t.monthYear),
+  }),
+);
+
 // ── ספרים (site-pivot-books, 2026-10-17) ──
 // הספרים הם "הקטגוריות" של האתר החדש. פרקים לדוגמה = שורות ב-articles עם bookId.
 // המבנה בלבד; ההיגיון הטהור (סטטוסים, קישורי רכישה, תוכן עניינים) ב-shared/books.ts.

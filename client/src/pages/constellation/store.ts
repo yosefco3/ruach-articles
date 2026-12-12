@@ -24,6 +24,14 @@ export async function findOpenSession(): Promise<
   return recent.find(s => s.step !== "saved" && getSpread(s.spreadId));
 }
 
+/** הסשן האחרון שהסתיים. */
+export async function findFinishedSession(): Promise<
+  ConstellationSession | undefined
+> {
+  const recent = await open().sessions.orderBy("updatedAt").reverse().toArray();
+  return recent.find(s => s.step === "saved" && getSpread(s.spreadId));
+}
+
 export async function saveSession(session: ConstellationSession) {
   await open().sessions.put(session);
 }

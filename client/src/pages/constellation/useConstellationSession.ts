@@ -5,13 +5,19 @@ import {
   type ConstellationSession,
   type Spread,
 } from "@shared/constellation";
-import { deleteSession, findOpenSession, saveSession } from "./store";
+import {
+  deleteSession,
+  findFinishedSession,
+  findOpenSession,
+  saveSession,
+} from "./store";
 
 type Change = (session: ConstellationSession) => ConstellationSession;
 
 /**
  * הסשן הפתוח והשמירה שלו. `found` הוא סשן שלא הסתיים ומחכה להחלטה: להמשיך או להתחיל חדש.
  * כל שינוי נשמר מיד, כי טלפון סוגר לשונית בלי להודיע. `unsaved`: הדפדפן לא מאפשר שמירה.
+ * עם `?done` בכתובת נפתח הסשן האחרון שהסתיים (ריענון של עמוד הסיום, או חזרה מהכניסה לחשבון).
  */
 export function useConstellationSession(spread: Spread) {
   const [session, setSession] = useState<ConstellationSession | null>(null);
@@ -25,10 +31,19 @@ export function useConstellationSession(spread: Spread) {
 
   useEffect(() => {
     let live = true;
-    findOpenSession()
-      .then(open => {
+    // ישר מהכתובת: ברינדור הראשון אחרי SSR ה-useSearch עדיין ריק
+    const finished = new URLSearchParams(window.location.search).has("done");
+    const load = async () => {
+      const done = finished ? await findFinishedSession() : undefined;
+      return { done, open: done ? undefined : await findOpenSession() };
+    };
+    load()
+      .then(({ done, open }) => {
         if (!live) return;
-        if (open) setFound(open);
+        if (done) {
+          stored.current = done;
+          setSession(done);
+        } else if (open) setFound(open);
         else start();
       })
       .catch(() => {

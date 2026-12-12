@@ -77,5 +77,6 @@ export interface ConstellationSession {
   resourceCardId?: string;
   notes: string;
   lateNotes: { at: number; text: string }[];
+  aiInterpretation?: string; // הפירוש שהתקבל. נשמר רק במכשיר
   feeling: { before: number | null; after: number | null }; // 1..10
 }

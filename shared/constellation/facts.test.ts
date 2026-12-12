@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
-import type { Placement, TableFact } from "@shared/constellation";
-import { factLines } from "./sessionText";
+import { getCard } from "./index";
+import type { TableFact } from "./describe";
+import { factLines as inWords } from "./facts";
+import type { Placement } from "./types";
+
+const factLines = (facts: TableFact[], placed: Placement[]) =>
+  inWords(facts, placed, p => p.label ?? getCard(p.cardId)!.title);
 
 const figure = (id: string, cardId: string, label?: string): Placement => ({
   id,

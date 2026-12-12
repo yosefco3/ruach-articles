@@ -1,16 +1,16 @@
 # Test Coverage Graph
 
-_נוצר אוטומטית ב: 2026-12-12 17:42_
+_נוצר אוטומטית ב: 2026-12-12 17:54_
 
 ## סיכום / Summary
 
 | מדד / Metric | ערך / Value |
 |---|---|
-| קבצי קוד / source files | 287 |
-| מכוסים / covered | 81 |
-| ללא טסט / uncovered | 206 |
-| כיסוי / coverage | 28% ↑1% |
-| טסטים עוברים / passing | 917 ✅ |
+| קבצי קוד / source files | 293 |
+| מכוסים / covered | 84 |
+| ללא טסט / uncovered | 209 |
+| כיסוי / coverage | 28% →0% |
+| טסטים עוברים / passing | 936 ✅ |
 | טסטים נכשלים / failing | 0 ❌ |
 
 ## מיפוי קוד → טסטים / Source → Tests
@@ -30,6 +30,7 @@ _נוצר אוטומטית ב: 2026-12-12 17:42_
 | `(no source found for commerce-readiness.test.ts)` | `server/commerce-readiness.test.ts` |
 | `(no source found for constellation-pages.test.tsx)` | `client/src/pages/constellation/constellation-pages.test.tsx` |
 | `(no source found for constellation.test.ts)` | `shared/constellation/constellation.test.ts` |
+| `(no source found for constellationDb.test.ts)` | `server/constellationDb.test.ts` |
 | `(no source found for contact-email.test.ts)` | `server/contact-email.test.ts` |
 | `(no source found for contact-escape.test.ts)` | `server/contact-escape.test.ts` |
 | `(no source found for dev-environment-integration.test.ts)` | `server/dev-environment-integration.test.ts` |
@@ -80,7 +81,6 @@ _נוצר אוטומטית ב: 2026-12-12 17:42_
 | `client/src/pages/TarotReading.tsx` | `client/src/pages/TarotReading.test.tsx` |
 | `client/src/pages/books/adminForm.ts` | `client/src/pages/books/adminForm.test.ts` |
 | `client/src/pages/books/articleKind.ts` | `client/src/pages/books/articleKind.test.ts` |
-| `client/src/pages/constellation/sessionText.ts` | `client/src/pages/constellation/sessionText.test.ts` |
 | `client/src/pages/constellation/store.ts` | `client/src/pages/constellation/store.test.ts` |
 | `client/src/pages/events/format.ts` | `client/src/pages/events/format.test.ts` |
 | `client/src/pages/iching/model.ts` | `client/src/pages/iching/model.test.ts` |
@@ -96,6 +96,7 @@ _נוצר אוטומטית ב: 2026-12-12 17:42_
 | `server/_core/vite.ts` | `server/_core/vite.test.ts` |
 | `server/articleDocx.ts` | `server/articleDocx.test.ts` |
 | `server/canonical.ts` | `server/canonical.test.ts` |
+| `server/constellationAi.ts` | `server/constellationAi.test.ts` |
 | `server/contact.ts` | `server/contact.test.ts` |
 | `server/db/books.ts` | `server/db/books.test.ts` |
 | `server/db/events.ts` | `server/db/events.test.ts` |
@@ -107,6 +108,7 @@ _נוצר אוטומטית ב: 2026-12-12 17:42_
 | `server/routers/articles.router.ts` | `server/routers/articles.router.test.ts` |
 | `server/routers/books.router.ts` | `server/routers/books.router.test.ts` |
 | `server/routers/comments.router.ts` | `server/routers/comments.router.test.ts` |
+| `server/routers/constellation.router.ts` | `server/routers/constellation.router.test.ts` |
 | `server/routers/derech.router.ts` | `server/routers/derech.router.test.ts` |
 | `server/routers/events.router.ts` | `server/routers/events.router.test.ts` |
 | `server/routers/featured.router.ts` | `server/routers/featured.router.test.ts` |
@@ -126,6 +128,8 @@ _נוצר אוטומטית ב: 2026-12-12 17:42_
 | `shared/books.ts` | `shared/books.test.ts` |
 | `shared/commerceReadiness.ts` | `shared/commerceReadiness.test.ts` |
 | `shared/constellation/describe.ts` | `shared/constellation/describe.test.ts` |
+| `shared/constellation/facts.ts` | `shared/constellation/facts.test.ts` |
+| `shared/constellation/interpretation.ts` | `shared/constellation/interpretation.test.ts` |
 | `shared/constellation/session.ts` | `shared/constellation/session.test.ts` |
 | `shared/constellation/table.ts` | `shared/constellation/table.test.ts` |
 | `shared/iching/cast.ts` | `shared/iching/cast.test.ts` |
@@ -271,6 +275,7 @@ _נוצר אוטומטית ב: 2026-12-12 17:42_
 | 🟡 MEDIUM | `client/src/pages/UserProfile.tsx` |
 | 🟡 MEDIUM | `client/src/pages/constellation/CardSheet.tsx` |
 | 🟡 MEDIUM | `client/src/pages/constellation/ConstellationShell.tsx` |
+| 🟡 MEDIUM | `client/src/pages/constellation/InterpretationPanel.tsx` |
 | 🟡 MEDIUM | `client/src/pages/constellation/MiniTable.tsx` |
 | 🟡 MEDIUM | `client/src/pages/constellation/SessionParts.tsx` |
 | 🟡 MEDIUM | `client/src/pages/constellation/SessionSteps.tsx` |
@@ -281,6 +286,7 @@ _נוצר אוטומטית ב: 2026-12-12 17:42_
 | 🟡 MEDIUM | `client/src/pages/constellation/TableWorkspace.tsx` |
 | 🟡 MEDIUM | `client/src/pages/constellation/content.ts` |
 | 🟡 MEDIUM | `client/src/pages/constellation/model.ts` |
+| 🟡 MEDIUM | `client/src/pages/constellation/sessionText.ts` |
 | 🟡 MEDIUM | `client/src/pages/constellation/useConstellationSession.ts` |
 | 🟡 MEDIUM | `server/_core/aiProvider.ts` |
 | 🟡 MEDIUM | `server/_core/auth/session.ts` |
@@ -305,6 +311,7 @@ _נוצר אוטומטית ב: 2026-12-12 17:42_
 | 🟡 MEDIUM | `server/db/categories.ts` |
 | 🟡 MEDIUM | `server/db/comments.ts` |
 | 🟡 MEDIUM | `server/db/connection.ts` |
+| 🟡 MEDIUM | `server/db/constellationUsage.ts` |
 | 🟡 MEDIUM | `server/db/derech.ts` |
 | 🟡 MEDIUM | `server/db/featured.ts` |
 | 🟡 MEDIUM | `server/db/iching.ts` |

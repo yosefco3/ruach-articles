@@ -59,6 +59,8 @@ export interface ExtraDeps {
   generateTarotFollowUp?: (...args: unknown[]) => unknown;
   followUpRatePerHour?: number;
   readingTokenSecret?: string;
+  generateConstellationInterpretation?: (...args: unknown[]) => unknown;
+  constellationAiMonthlyLimit?: number;
 }
 
 export function makeDeps(dbOverrides: Record<string, unknown> = {}, extra: ExtraDeps = {}) {
@@ -104,6 +106,9 @@ export function makeDeps(dbOverrides: Record<string, unknown> = {}, extra: Extra
   const generateTarotFollowUp = vi.fn(
     extra.generateTarotFollowUp ?? (async () => "תשובת המשך לדוגמה"),
   );
+  const generateConstellationInterpretation = vi.fn(
+    extra.generateConstellationInterpretation ?? (async () => "פירוש שולחן לדוגמה"),
+  );
   const deps = {
     db,
     sendArticleNewsletter,
@@ -118,6 +123,8 @@ export function makeDeps(dbOverrides: Record<string, unknown> = {}, extra: Extra
     generateTarotFollowUp,
     followUpRatePerHour: extra.followUpRatePerHour ?? 10,
     readingTokenSecret: extra.readingTokenSecret ?? "test-reading-token-secret",
+    generateConstellationInterpretation,
+    constellationAiMonthlyLimit: extra.constellationAiMonthlyLimit ?? 5,
   } as unknown as RouterDeps;
   return {
     deps,
@@ -128,6 +135,7 @@ export function makeDeps(dbOverrides: Record<string, unknown> = {}, extra: Extra
     generateTarotInterpretation,
     chooseTarotSpread,
     generateTarotFollowUp,
+    generateConstellationInterpretation,
   };
 }
 
@@ -146,6 +154,7 @@ export function makeCaller(
     generateTarotInterpretation,
     chooseTarotSpread,
     generateTarotFollowUp,
+    generateConstellationInterpretation,
   } = makeDeps(dbOverrides, extra);
   const caller = createAppRouter(deps).createCaller(ctx);
   return {
@@ -157,5 +166,6 @@ export function makeCaller(
     generateTarotInterpretation,
     chooseTarotSpread,
     generateTarotFollowUp,
+    generateConstellationInterpretation,
   };
 }

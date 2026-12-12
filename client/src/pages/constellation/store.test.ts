@@ -9,7 +9,12 @@ import {
   turnFigure,
   type ConstellationSession,
 } from "@shared/constellation";
-import { deleteSession, findOpenSession, saveSession } from "./store";
+import {
+  deleteSession,
+  findFinishedSession,
+  findOpenSession,
+  saveSession,
+} from "./store";
 
 const lineage = getSpread("lineage")!;
 
@@ -59,6 +64,7 @@ describe("constellation session store", () => {
     const done = { ...midPlacing(), step: "saved" as const, updatedAt: 3 };
     for (const s of [newer, older, done]) await saveSession(s);
     expect((await findOpenSession())!.id).toBe(newer.id);
+    expect((await findFinishedSession())!.id).toBe(done.id);
     await deleteSession(newer.id);
     expect((await findOpenSession())!.id).toBe(older.id);
   });

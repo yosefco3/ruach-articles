@@ -10,6 +10,7 @@ import {
 } from "@shared/constellation";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { ConstellationShell } from "./constellation/ConstellationShell";
+import { FINISHED_PATH } from "./constellation/InterpretationPanel";
 import { StepHeader, StepNav, Why } from "./constellation/SessionParts";
 import {
   ClosingStep,
@@ -46,10 +47,17 @@ function nextLabel({ step, page, table }: Session): string {
 export default function ConstellationSession() {
   useDocumentTitle("סשן | השדה");
   const [, navigate] = useLocation();
-  const asked = spreadFromSearch(useSearch());
+  const search = useSearch();
+  const asked = spreadFromSearch(search);
+  const finished = new URLSearchParams(search).has("done");
   const { session, found, unsaved, update, resume, startOver } =
     useConstellationSession(asked);
   const [showFirst, setShowFirst] = useState(false);
+
+  useEffect(() => {
+    if (session?.step === "saved" && !finished)
+      navigate(FINISHED_PATH, { replace: true });
+  }, [session?.step, finished, navigate]);
 
   // מעבר עמוד מחליף את התוכן: מתחילים מלמעלה, והפוקוס עובר לכותרת החדשה
   const page = useRef<HTMLDivElement>(null);

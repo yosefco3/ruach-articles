@@ -4,6 +4,7 @@ import {
   SPREADS,
   changeSpread,
   describeTable,
+  factLines,
   getCard,
   redrawResource,
   redrawSentence,
@@ -12,6 +13,7 @@ import {
   type Spread,
 } from "@shared/constellation";
 import { CardSheet } from "./CardSheet";
+import { InterpretationPanel } from "./InterpretationPanel";
 import { MiniTable } from "./MiniTable";
 import {
   EranLine,
@@ -21,7 +23,7 @@ import {
   Why,
 } from "./SessionParts";
 import { figureName } from "./model";
-import { GRIEF_SENTENCES, METHOD_NAME, factLines } from "./sessionText";
+import { GRIEF_SENTENCES, METHOD_NAME } from "./sessionText";
 
 export interface StepProps {
   session: ConstellationSession;
@@ -86,7 +88,7 @@ export function ObservingStep(props: StepProps) {
 function TableOverview({ session, spread }: StepProps) {
   const { placed } = session.table;
   const size = session.tableSize ?? { width: 390, height: 620 };
-  const lines = factLines(describeTable(placed, size), placed);
+  const lines = factLines(describeTable(placed, size), placed, figureName);
   return (
     <>
       <h1 tabIndex={-1}>מה רואים על השולחן</h1>
@@ -295,7 +297,11 @@ export function SavedStep({
     <>
       <h1 tabIndex={-1}>{unsaved ? "סוף הסשן" : "הסשן נשמר"}</h1>
       {!unsaved && (
-        <p className="cst-note">הוא נמצא במכשיר הזה, ולא נשלח לשום מקום.</p>
+        <p className="cst-note">
+          {session.aiInterpretation
+            ? "הוא נמצא במכשיר הזה. לפירוש נשלחו רק הקלפים והמקומות שלהם."
+            : "הוא נמצא במכשיר הזה, ולא נשלח לשום מקום."}
+        </p>
       )}
       <div className="cst-pair">
         {(
@@ -332,6 +338,10 @@ export function SavedStep({
           }}
         />
       </label>
+      <InterpretationPanel
+        session={session}
+        onResult={aiInterpretation => update(s => ({ ...s, aiInterpretation }))}
+      />
       <EranLine />
     </>
   );
