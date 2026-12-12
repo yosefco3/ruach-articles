@@ -269,6 +269,21 @@ const UNSUBSCRIBE_SEO: SeoData = {
   noindex: true,
 };
 
+/** "השדה": לא מקושר ולא מאונדקס בשלב הזה, ולכן גם לא ב-sitemap. */
+const constellationSeo = (path: string, title: string): SeoData => ({
+  title,
+  description:
+    "קונסטלציה משפחתית עם קלפים: מניחים דמויות על שולחן, מסתכלים ומזיזים.",
+  ogTitle: title,
+  ogDescription:
+    "קונסטלציה משפחתית עם קלפים: מניחים דמויות על שולחן, מסתכלים ומזיזים.",
+  ogUrl: `${SITE_URL_PRODUCTION}${path}`,
+  ogType: "website",
+  ogLocale: "he_IL",
+  canonicalUrl: `${SITE_URL_PRODUCTION}${path}`,
+  noindex: true,
+});
+
 const TAROT_GUIDE_SEO: SeoData = {
   title: "המדריך לקלפי הטארוט — פירוש כל 78 הקלפים בעברית | דרך הרוח",
   description:
@@ -325,6 +340,11 @@ const STATIC_ROUTE_SEO: Record<string, SeoData> = {
   "/privacy": PRIVACY_SEO,
   "/terms": TERMS_SEO,
   "/unsubscribe": UNSUBSCRIBE_SEO,
+  "/constellation": constellationSeo("/constellation", "השדה | דרך הרוח"),
+  "/constellation/cards": constellationSeo(
+    "/constellation/cards",
+    "הקלפים | השדה"
+  ),
 };
 
 // ─── /derech FAQPage (GEO) ──────────────────────────────────────────────────
@@ -466,6 +486,8 @@ const STATIC_PUBLIC_PATHS = new Set([
   "/tarot",
   "/tarot/deck",
   "/tarot/guide",
+  "/constellation",
+  "/constellation/cards",
 ]);
 
 function isProfilePath(pathname: string): boolean {

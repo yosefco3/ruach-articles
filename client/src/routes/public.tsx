@@ -11,6 +11,8 @@ import {
   LazyEventsIndex,
   LazyEventPage,
   LazyDerech,
+  LazyConstellation,
+  LazyConstellationDeck,
   LazyContact,
   LazyHome,
   LazyIChing,
@@ -51,4 +53,6 @@ export const publicRoutes = [
   <Route key="tarot-deck" path="/tarot/deck" component={LazyTarotDeck} />,
   <Route key="tarot-card" path="/tarot/card/:slug" component={LazyTarotCard} />,
   <Route key="tarot-guide" path="/tarot/guide" component={LazyTarotGuide} />,
+  <Route key="constellation" path="/constellation" component={LazyConstellation} />,
+  <Route key="constellation-deck" path="/constellation/cards" component={LazyConstellationDeck} />,
 ];

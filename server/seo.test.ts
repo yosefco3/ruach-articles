@@ -356,6 +356,18 @@ describe("static route SEO — /privacy, /terms, /unsubscribe", () => {
     expect(html).toContain('<meta name="robots" content="noindex" />');
     expect(html).toContain("הסרה מרשימת הדיוור | דרך הרוח");
   });
+
+  it("the constellation pages are noindex but not a 404", async () => {
+    for (const [path, title] of [
+      ["/constellation", "השדה | דרך הרוח"],
+      ["/constellation/cards", "הקלפים | השדה"],
+    ]) {
+      const { status, html } = await run(path);
+      expect(status, path).not.toBe(404);
+      expect(html).toContain('<meta name="robots" content="noindex" />');
+      expect(html).toContain(title);
+    }
+  });
 });
 
 describe("tarot card page SEO — /tarot/card/<slug>", () => {
