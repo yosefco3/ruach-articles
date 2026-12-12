@@ -83,6 +83,11 @@ export {
   getTarotMonthlyUsage, incrementTarotMonthlyUsage,
 } from "./db/tarotUsage";
 
+// Constellation — AI usage quota
+export {
+  getConstellationMonthlyUsage, incrementConstellationMonthlyUsage,
+} from "./db/constellationUsage";
+
 // Books (site-pivot-books)
 export {
   listBooks, getBookBySlug, getBookById, createBook, updateBook, deleteBook, reorderBooks,

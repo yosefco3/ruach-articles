@@ -7,6 +7,7 @@ import type { ArticleEmailPayload } from "../newsletterEmail";
 import type { IchingAiContext, QuestionRefineResult } from "../ichingAi";
 import type { TarotAiContext, TarotFollowUpContext } from "../tarotAi";
 import type { SpreadChoice } from "@shared/tarot";
+import type { InterpretationRequest } from "@shared/constellation";
 
 export interface RouterDeps {
   db: typeof db;
@@ -30,4 +31,7 @@ export interface RouterDeps {
   followUpRatePerHour: number;
   /** הסוד לחתימת אסימון הקריאה (JWT_SECRET). */
   readingTokenSecret: string;
+  generateConstellationInterpretation: (r: InterpretationRequest) => Promise<string>;
+  /** מכסת הפירושים החודשית של "השדה" — נפרדת מהטארוט ומהאי-צ'ינג. */
+  constellationAiMonthlyLimit: number;
 }

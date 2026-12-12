@@ -18,6 +18,7 @@ import { createTarotRouter } from "./tarot.router";
 import { createBooksRouter } from "./books.router";
 import { createTeachersRouter } from "./teachers.router";
 import { createEventsRouter } from "./events.router";
+import { createConstellationRouter } from "./constellation.router";
 import type { RouterDeps } from "./context";
 
 /**
@@ -44,6 +45,7 @@ export const createAppRouter = (deps: RouterDeps) => router({
   books: createBooksRouter(deps),
   teachers: createTeachersRouter(deps),
   events: createEventsRouter(deps),
+  constellation: createConstellationRouter(deps),
 });
 
 // Convenience: create with default deps for backward compatibility
@@ -51,6 +53,7 @@ import * as db from "../db";
 import { sendArticleNewsletter } from "../newsletterEmail";
 import { generateIchingInterpretation, evaluateIchingQuestion } from "../ichingAi";
 import { generateTarotInterpretation, chooseTarotSpread, generateTarotFollowUp } from "../tarotAi";
+import { generateConstellationInterpretation } from "../constellationAi";
 import { env } from "../_core/env";
 
 const defaultDeps: RouterDeps = {
@@ -67,6 +70,8 @@ const defaultDeps: RouterDeps = {
   generateTarotFollowUp,
   followUpRatePerHour: env.TAROT_FOLLOWUP_RATE_PER_HOUR,
   readingTokenSecret: env.JWT_SECRET,
+  generateConstellationInterpretation,
+  constellationAiMonthlyLimit: env.CONSTELLATION_AI_MONTHLY_LIMIT,
 };
 
 export const appRouter = createAppRouter(defaultDeps);

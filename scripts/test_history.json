@@ -1,17 +1,5 @@
 [
   {
-    "timestamp": "2026-06-27T18:56:35",
-    "coverage%": 13,
-    "passed": 276,
-    "failed": 0
-  },
-  {
-    "timestamp": "2026-07-08T05:23:37",
-    "coverage%": 13,
-    "passed": 282,
-    "failed": 0
-  },
-  {
     "timestamp": "2026-07-27T16:40:37",
     "coverage%": 14,
     "passed": 304,
@@ -297,6 +285,18 @@
     "timestamp": "2026-12-12T17:42:37",
     "coverage%": 28,
     "passed": 917,
+    "failed": 0
+  },
+  {
+    "timestamp": "2026-12-12T17:54:57",
+    "coverage%": 28,
+    "passed": 936,
+    "failed": 0
+  },
+  {
+    "timestamp": "2026-12-12T18:17:36",
+    "coverage%": 28,
+    "passed": 939,
     "failed": 0
   }
 ]
