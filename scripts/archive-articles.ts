@@ -4,7 +4,7 @@
  * generate shared/retiredArticles.ts so the old URLs 301 instead of 404 once the rows
  * are deleted from the server.
  *
- * Usage: pnpm archive:articles                      → ~/Desktop/ruach-way-articles
+ * Usage: pnpm archive:articles                      → ~/Desktop/derech-haruach/articles-archive
  *        pnpm archive:articles --out <dir>
  *        RUACH_BASE_URL=... pnpm archive:articles
  *
@@ -161,7 +161,7 @@ async function download(url: string, dest: string): Promise<boolean> {
 
 async function main() {
   const outIdx = process.argv.indexOf("--out");
-  const OUT = path.resolve(outIdx > -1 ? process.argv[outIdx + 1] : path.join(os.homedir(), "Desktop", "ruach-way-articles"));
+  const OUT = path.resolve(outIdx > -1 ? process.argv[outIdx + 1] : path.join(os.homedir(), "Desktop", "derech-haruach", "articles-archive"));
   for (const d of ["articles", "html", "images", "attachments", "data"]) fs.mkdirSync(path.join(OUT, d), { recursive: true });
 
   console.log(`Archiving from ${BASE_URL} → ${OUT}`);
