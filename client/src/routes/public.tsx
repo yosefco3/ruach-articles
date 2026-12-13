@@ -1,4 +1,5 @@
 import { Route } from "wouter";
+import { CONSTELLATION_VISIBLE } from "@shared/constellation/visibility";
 import {
   LazyAbout,
   LazyAccessibility,
@@ -28,6 +29,14 @@ import {
   LazyUserProfile,
 } from "./lazy";
 
+/** "השדה": מוסתר כולו כש-CONSTELLATION_VISIBLE כבוי (shared/constellation/visibility.ts). */
+const constellationRoutes = [
+  <Route key="constellation" path="/constellation" component={LazyConstellation} />,
+  <Route key="constellation-deck" path="/constellation/cards" component={LazyConstellationDeck} />,
+  <Route key="constellation-session" path="/constellation/session" component={LazyConstellationSession} />,
+  <Route key="constellation-table" path="/constellation/table" component={LazyConstellationTable} />,
+];
+
 /**
  * Public route definitions — exported as an array for spreading into Switch.
  */
@@ -55,8 +64,5 @@ export const publicRoutes = [
   <Route key="tarot-deck" path="/tarot/deck" component={LazyTarotDeck} />,
   <Route key="tarot-card" path="/tarot/card/:slug" component={LazyTarotCard} />,
   <Route key="tarot-guide" path="/tarot/guide" component={LazyTarotGuide} />,
-  <Route key="constellation" path="/constellation" component={LazyConstellation} />,
-  <Route key="constellation-deck" path="/constellation/cards" component={LazyConstellationDeck} />,
-  <Route key="constellation-session" path="/constellation/session" component={LazyConstellationSession} />,
-  <Route key="constellation-table" path="/constellation/table" component={LazyConstellationTable} />,
+  ...(CONSTELLATION_VISIBLE ? constellationRoutes : []),
 ];

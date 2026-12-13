@@ -60,16 +60,21 @@ const running = new Set<number>();
 type InterpretJobResult = { interpretation: string; remaining: number | null };
 
 /** הפירוש של "השדה". הסשן עצמו נשאר בדפדפן; לכאן מגיעים רק קלפים ומקומות, ושום דבר מהם לא נשמר. */
-export const createConstellationRouter = (deps: RouterDeps) =>
-  router({
-    myUsage: protectedProcedure.query(async ({ ctx }) => {
+export const createConstellationRouter = (deps: RouterDeps) => {
+  // כשהכלי מוסתר שום נוהל לא רץ: הפירוש עולה כסף ואפשר לקרוא לו גם בלי הממשק
+  const visibleProcedure = protectedProcedure.use(({ next }) => {
+    if (!deps.constellationVisible) throw new TRPCError({ code: "NOT_FOUND" });
+    return next();
+  });
+  return router({
+    myUsage: visibleProcedure.query(async ({ ctx }) => {
       const limit = deps.constellationAiMonthlyLimit;
       if (ctx.user.role === "admin") return { limit, remaining: null };
       const used = await deps.db.getConstellationMonthlyUsage(ctx.user.dbId);
       return { limit, remaining: Math.max(0, limit - used) };
     }),
 
-    interpret: protectedProcedure
+    interpret: visibleProcedure
       .input(requestSchema)
       .mutation(async ({ ctx, input }) => {
         const userId = ctx.user.dbId;
@@ -125,7 +130,7 @@ export const createConstellationRouter = (deps: RouterDeps) =>
         return { jobId };
       }),
 
-    interpretResult: protectedProcedure
+    interpretResult: visibleProcedure
       .input(z.object({ jobId: z.string().uuid() }))
       .query(({ ctx, input }) => {
         const job = getJob<InterpretJobResult>(input.jobId, ctx.user.dbId);
@@ -134,3 +139,4 @@ export const createConstellationRouter = (deps: RouterDeps) =>
         return job;
       }),
   });
+};

@@ -61,6 +61,7 @@ export interface ExtraDeps {
   readingTokenSecret?: string;
   generateConstellationInterpretation?: (...args: unknown[]) => unknown;
   constellationAiMonthlyLimit?: number;
+  constellationVisible?: boolean;
 }
 
 export function makeDeps(dbOverrides: Record<string, unknown> = {}, extra: ExtraDeps = {}) {
@@ -125,6 +126,7 @@ export function makeDeps(dbOverrides: Record<string, unknown> = {}, extra: Extra
     readingTokenSecret: extra.readingTokenSecret ?? "test-reading-token-secret",
     generateConstellationInterpretation,
     constellationAiMonthlyLimit: extra.constellationAiMonthlyLimit ?? 5,
+    constellationVisible: extra.constellationVisible ?? true,
   } as unknown as RouterDeps;
   return {
     deps,

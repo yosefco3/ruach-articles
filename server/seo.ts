@@ -9,6 +9,7 @@ import { legacyArticleSlugTarget } from "@shared/legacySlugs";
 import { isRetiredArticle, RETIRED_ARTICLE_TARGET } from "@shared/retiredArticles";
 import { siteLd, articleLd, bookLd, personLd, eventLd, breadcrumbLd, faqPageLd, jsonLdToScript, type FaqItem } from "./jsonld";
 import { DEFAULT_DERECH_CONTENT, type DerechContent } from "@shared/derech";
+import { CONSTELLATION_VISIBLE } from "@shared/constellation/visibility";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -328,18 +329,7 @@ const TEACHERS_SEO: SeoData = {
   canonicalUrl: `${SITE_URL_PRODUCTION}/teachers`,
 };
 
-const STATIC_ROUTE_SEO: Record<string, SeoData> = {
-  "/books": BOOKS_SEO,
-  "/teachers": TEACHERS_SEO,
-  "/iching": ICHING_SEO,
-  "/tarot": TAROT_SEO,
-  "/tarot/deck": TAROT_DECK_SEO,
-  "/tarot/guide": TAROT_GUIDE_SEO,
-  "/derech": DERECH_SEO,
-  "/accessibility": ACCESSIBILITY_SEO,
-  "/privacy": PRIVACY_SEO,
-  "/terms": TERMS_SEO,
-  "/unsubscribe": UNSUBSCRIBE_SEO,
+const CONSTELLATION_ROUTE_SEO: Record<string, SeoData> = {
   "/constellation": constellationSeo("/constellation", "השדה | דרך הרוח"),
   "/constellation/cards": constellationSeo(
     "/constellation/cards",
@@ -353,6 +343,21 @@ const STATIC_ROUTE_SEO: Record<string, SeoData> = {
     "/constellation/table",
     "השולחן | השדה"
   ),
+};
+
+const STATIC_ROUTE_SEO: Record<string, SeoData> = {
+  "/books": BOOKS_SEO,
+  "/teachers": TEACHERS_SEO,
+  "/iching": ICHING_SEO,
+  "/tarot": TAROT_SEO,
+  "/tarot/deck": TAROT_DECK_SEO,
+  "/tarot/guide": TAROT_GUIDE_SEO,
+  "/derech": DERECH_SEO,
+  "/accessibility": ACCESSIBILITY_SEO,
+  "/privacy": PRIVACY_SEO,
+  "/terms": TERMS_SEO,
+  "/unsubscribe": UNSUBSCRIBE_SEO,
+  ...(CONSTELLATION_VISIBLE ? CONSTELLATION_ROUTE_SEO : {}),
 };
 
 // ─── /derech FAQPage (GEO) ──────────────────────────────────────────────────
@@ -494,10 +499,8 @@ const STATIC_PUBLIC_PATHS = new Set([
   "/tarot",
   "/tarot/deck",
   "/tarot/guide",
-  "/constellation",
-  "/constellation/cards",
-  "/constellation/table",
-  "/constellation/session",
+  // "השדה" מוסתר (CONSTELLATION_VISIBLE): בלי הנתיבים האלה כאן התשובה היא 404 אמיתי
+  ...(CONSTELLATION_VISIBLE ? Object.keys(CONSTELLATION_ROUTE_SEO) : []),
 ]);
 
 function isProfilePath(pathname: string): boolean {

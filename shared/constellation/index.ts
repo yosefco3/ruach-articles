@@ -6,6 +6,7 @@ import { SPREADS } from "./spreads";
 import type { ConstellationCard, Spread } from "./types";
 
 export * from "./types";
+export * from "./visibility";
 export * from "./draw";
 export * from "./table";
 export * from "./describe";

@@ -34,4 +34,6 @@ export interface RouterDeps {
   generateConstellationInterpretation: (r: InterpretationRequest) => Promise<string>;
   /** מכסת הפירושים החודשית של "השדה" — נפרדת מהטארוט ומהאי-צ'ינג. */
   constellationAiMonthlyLimit: number;
+  /** false = הכלי "השדה" מוסתר: כל נהלי constellation.* נדחים (CONSTELLATION_VISIBLE). */
+  constellationVisible: boolean;
 }
