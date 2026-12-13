@@ -1,6 +1,7 @@
 import { Link } from "wouter";
 import { ShieldCheck } from "lucide-react";
 import { AUTHOR_NAME } from "@shared/const";
+import { CONSTELLATION_VISIBLE } from "@shared/constellation/visibility";
 import { ContactLine, LegalH2, LegalList, LegalPage, legalLinkClass } from "@/components/LegalPage";
 
 /**
@@ -11,7 +12,7 @@ import { ContactLine, LegalH2, LegalList, LegalPage, legalLinkClass } from "@/co
  * a new stored field, analytics, payments — update this text and LAST_UPDATED.
  */
 
-export const PRIVACY_LAST_UPDATED = "12 בדצמבר 2026";
+export const PRIVACY_LAST_UPDATED = "13 בדצמבר 2026";
 
 export default function Privacy() {
   return (
@@ -60,6 +61,7 @@ export default function Privacy() {
           נשמרת זמנית בדפדפן שלכם, עד 30 דקות, כדי שלא תאבד. אנחנו ממליצים לא לכתוב בשאלה פרטים
           מזהים, כגון שמות מלאים, מספרי טלפון או מידע רפואי.
         </li>
+        {CONSTELLATION_VISIBLE && (
         <li>
           <strong>פירוש בכלי &quot;השדה&quot;.</strong> אם ביקשתם פירוש לשולחן, נשלחים לספק הבינה
           המלאכותית החיצוני רק הפריסה, הקלפים, מקומם וכיוונם על השולחן. השמות שנתתם לדמויות,
@@ -67,6 +69,7 @@ export default function Privacy() {
           לספק. הפירוש נשאר בזיכרון השרת עד 15 דקות כדי להציג לכם אותו, ואינו נשמר במאגר האתר.
           במאגר נשמר מונה של מספר הפירושים שלכם בחודש.
         </li>
+        )}
         <li>
           <strong>מורים בשיטה.</strong> מורה שיש לו דף באתר מוסר שם, תמונה, תיאור ופרטי קשר שבחר
           לפרסם. כתובת הדוא&quot;ל שאליה מגיעות פניות הגולשים אינה מוצגת באתר.
@@ -96,6 +99,7 @@ export default function Privacy() {
           ונמחקים ביציאה.
         </li>
         <li>העדפות תצוגה, כמו ערכת הצבעים, נשמרות בדפדפן שלכם בלבד.</li>
+        {CONSTELLATION_VISIBLE && (
         <li>
           סשן בכלי הקונסטלציה &quot;השדה&quot; נשמר בדפדפן שלכם בלבד. לאתר נשלחים רק הקלפים
           ומקומם, ורק אם ביקשתם פירוש. נשמרים בו
@@ -103,6 +107,7 @@ export default function Privacy() {
           התחושה והפירוש אם קיבלתם אותו. הוא נשאר במכשיר עד שתמחקו את נתוני האתר בדפדפן. כל מי שמשתמש באותו דפדפן יכול
           לראות את הסשן האחרון.
         </li>
+        )}
       </LegalList>
       <p>האתר אינו משתמש בעוגיות פרסום או מעקב, ולכן אינו מבקש הסכמה לעוגיות.</p>
 
@@ -113,8 +118,8 @@ export default function Privacy() {
       </p>
       <LegalList>
         <li>Google: כניסה לחשבון וטעינת הגופנים.</li>
-        <li>DeepSeek: כתיבת הפירושים בקריאות הטארוט והאי צ&#39;ינג (השאלה והקלפים בלבד) ובכלי
-          &quot;השדה&quot; (הקלפים ומקומם בלבד).</li>
+        <li>DeepSeek: כתיבת הפירושים בקריאות הטארוט והאי צ&#39;ינג (השאלה והקלפים בלבד)
+          {CONSTELLATION_VISIBLE && <> ובכלי &quot;השדה&quot; (הקלפים ומקומם בלבד)</>}.</li>
         <li>Resend: שליחת הודעות דוא&quot;ל, כולל הניוזלטר, פניות מטופס יצירת הקשר והתראות על תגובות חדשות.</li>
         <li>Railway: אחסון האתר ומאגר המידע.</li>
         <li>Cloudflare: העברת התעבורה לאתר, הגנה מפני תקיפות ואחסון תמונות וקבצים.</li>

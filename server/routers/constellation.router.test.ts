@@ -28,6 +28,24 @@ describe("constellation.interpret", () => {
       return job;
     });
 
+  it("rejects every procedure while the tool is hidden, without calling the AI", async () => {
+    const { caller, generateConstellationInterpretation } = makeCaller(
+      adminCtx(),
+      counting(0),
+      { constellationVisible: false }
+    );
+    await expect(caller.constellation.interpret(request)).rejects.toThrow(
+      "NOT_FOUND"
+    );
+    await expect(caller.constellation.myUsage()).rejects.toThrow("NOT_FOUND");
+    await expect(
+      caller.constellation.interpretResult({
+        jobId: "00000000-0000-4000-8000-000000000000",
+      })
+    ).rejects.toThrow("NOT_FOUND");
+    expect(generateConstellationInterpretation).not.toHaveBeenCalled();
+  });
+
   it("needs a signed-in user", async () => {
     const { caller } = makeCaller(publicCtx());
     await expect(caller.constellation.interpret(request)).rejects.toThrow();

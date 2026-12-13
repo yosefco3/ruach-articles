@@ -5,6 +5,7 @@ import { httpBatchLink } from "@trpc/client";
 import superjson from "superjson";
 import { trpc } from "@/lib/trpc";
 import { AppTree } from "./AppTree";
+import { CONSTELLATION_VISIBLE } from "@shared/constellation/visibility";
 
 function makeClients() {
   const queryClient = new QueryClient({
@@ -37,7 +38,7 @@ describe("AppTree SSR-safety", () => {
     expect(html).toContain("דרך הרוח");
   });
 
-  it("gives the constellation table the whole screen, without the site header", () => {
+  it.runIf(CONSTELLATION_VISIBLE)("gives the constellation table the whole screen, without the site header", () => {
     const { queryClient, trpcClient } = makeClients();
     const at = (location: string) =>
       renderToString(
@@ -52,6 +53,16 @@ describe("AppTree SSR-safety", () => {
       expect(at(path), path).toContain('id="main"');
     }
     expect(at("/constellation")).toContain("<header");
+  });
+
+  it.runIf(!CONSTELLATION_VISIBLE)("keeps the site header on the hidden constellation paths", () => {
+    const { queryClient, trpcClient } = makeClients();
+    for (const path of ["/constellation", "/constellation/table", "/constellation/session"]) {
+      const html = renderToString(
+        <AppTree queryClient={queryClient} trpcClient={trpcClient} location={path} />
+      );
+      expect(html, path).toContain("<header");
+    }
   });
 
   it("honours the injected location (wouter ssrPath)", () => {

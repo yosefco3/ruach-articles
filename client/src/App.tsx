@@ -11,9 +11,12 @@ import { Route } from "wouter";
 import { publicRoutes } from "./routes/public";
 import { adminRoutes } from "./routes/admin";
 import NotFound from "./pages/NotFound";
+import { CONSTELLATION_VISIBLE } from "@shared/constellation/visibility";
 
 /** עמודים שתופסים את כל המסך, בלי הסרגל העליון והפוטר של האתר. */
-const FULL_SCREEN_PATHS = ["/constellation/table", "/constellation/session"];
+const FULL_SCREEN_PATHS = CONSTELLATION_VISIBLE
+  ? ["/constellation/table", "/constellation/session"]
+  : [];
 
 function Router() {
   const [location] = useLocation();

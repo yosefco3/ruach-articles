@@ -24,6 +24,7 @@ import {
 import { getDerechContent } from "./db";
 import { DEFAULT_DERECH_CONTENT } from "@shared/derech";
 import { SITE_URL_PRODUCTION } from "@shared/const";
+import { CONSTELLATION_VISIBLE } from "@shared/constellation/visibility";
 
 describe("SEO Meta Injection", () => {
   const baseHtml = `<!doctype html>
@@ -357,7 +358,20 @@ describe("static route SEO — /privacy, /terms, /unsubscribe", () => {
     expect(html).toContain("הסרה מרשימת הדיוור | דרך הרוח");
   });
 
-  it("the constellation pages are noindex but not a 404", async () => {
+  it.runIf(!CONSTELLATION_VISIBLE)("the hidden constellation pages are a real 404", async () => {
+    for (const path of [
+      "/constellation",
+      "/constellation/cards",
+      "/constellation/table",
+      "/constellation/session",
+    ]) {
+      const { status, html } = await run(path);
+      expect(status, path).toBe(404);
+      expect(html, path).not.toContain("השדה");
+    }
+  });
+
+  it.runIf(CONSTELLATION_VISIBLE)("the constellation pages are noindex but not a 404", async () => {
     for (const [path, title] of [
       ["/constellation", "השדה | דרך הרוח"],
       ["/constellation/cards", "הקלפים | השדה"],

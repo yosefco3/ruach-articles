@@ -55,6 +55,7 @@ import { generateIchingInterpretation, evaluateIchingQuestion } from "../ichingA
 import { generateTarotInterpretation, chooseTarotSpread, generateTarotFollowUp } from "../tarotAi";
 import { generateConstellationInterpretation } from "../constellationAi";
 import { env } from "../_core/env";
+import { CONSTELLATION_VISIBLE } from "@shared/constellation/visibility";
 
 const defaultDeps: RouterDeps = {
   db,
@@ -72,6 +73,7 @@ const defaultDeps: RouterDeps = {
   readingTokenSecret: env.JWT_SECRET,
   generateConstellationInterpretation,
   constellationAiMonthlyLimit: env.CONSTELLATION_AI_MONTHLY_LIMIT,
+  constellationVisible: CONSTELLATION_VISIBLE,
 };
 
 export const appRouter = createAppRouter(defaultDeps);
