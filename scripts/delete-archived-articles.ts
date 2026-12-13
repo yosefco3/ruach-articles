@@ -6,7 +6,7 @@
  *
  *   pnpm delete:archived                         → dry run (lists what would be deleted)
  *   pnpm delete:archived --apply                 → deletes
- *   pnpm delete:archived --archive <dir>         (default ~/Desktop/ruach-way-articles)
+ *   pnpm delete:archived --archive <dir>         (default ~/Desktop/derech-haruach/articles-archive)
  *
  * Against production: run it where the production env is available, e.g.
  *   railway run -- pnpm delete:archived --apply
@@ -20,7 +20,7 @@ import { getArticles, deleteArticle } from "../server/db";
 async function main() {
   const apply = process.argv.includes("--apply");
   const i = process.argv.indexOf("--archive");
-  const ARCHIVE = path.resolve(i > -1 ? process.argv[i + 1] : path.join(os.homedir(), "Desktop", "ruach-way-articles"));
+  const ARCHIVE = path.resolve(i > -1 ? process.argv[i + 1] : path.join(os.homedir(), "Desktop", "derech-haruach", "articles-archive"));
 
   const all = await getArticles();
   const targets = all.filter((a) => RETIRED_ARTICLE_SLUGS.has(a.slug));
