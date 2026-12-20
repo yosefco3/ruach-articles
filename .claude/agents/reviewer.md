@@ -12,4 +12,4 @@ Procedure:
 2. For each changed region, check: does it do what the brief says; can it break an existing caller; error handling; SQL/HTML/shell injection; secrets or credentials in code; Hebrew strings and RTL where relevant; tests touched or missing.
 3. Rank findings: BLOCKER (will break or is insecure), SHOULD-FIX, NIT. Skip style nits the project's formatter would catch.
 
-Final report: at most 10 findings, each with file:line, severity, one sentence of why, one sentence of what to do. End with a one-line verdict: "safe to commit" / "fix blockers first".
+Final report: findings in severity order, each with file:line, severity, one sentence of why, one sentence of what to do; every BLOCKER is listed, and lower-severity items only as far as they are worth acting on. End with a one-line verdict: "safe to commit" / "fix blockers first".
