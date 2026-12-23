@@ -462,8 +462,8 @@ html:has(.cst-full) {
   position: absolute;
   top: 0;
   left: 0;
-  width: 56px;
-  height: 56px;
+  width: var(--tok, 56px);
+  height: var(--tok, 56px);
   min-height: 0;
   border-radius: 50%;
   touch-action: none;
@@ -491,6 +491,10 @@ html:has(.cst-full) {
   background-color: var(--panel);
   background-repeat: no-repeat;
   background-origin: border-box;
+}
+.cst-figure i {
+  width: var(--tok, 56px);
+  height: var(--tok, 56px);
 }
 .cst-figure[aria-pressed="true"] i {
   box-shadow:
@@ -1071,6 +1075,25 @@ html:has(.cst-full) {
 }
 .cst-resume button {
   justify-content: center;
+}
+
+/* מסך רחב: השולחן הוא חפץ תחום במרכז, והשמות גדולים יותר */
+@media (min-width: 900px) and (min-height: 600px) {
+  .cst-work .cst-board {
+    width: 100%;
+    max-width: 980px;
+    max-height: 720px;
+    margin: 24px auto;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+  }
+  .cst-figure span {
+    font-size: 17px;
+    max-width: calc(var(--tok, 56px) + 40px);
+  }
+  .cst-figure[data-waiting] span {
+    max-width: calc(var(--tok, 56px) + 20px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
