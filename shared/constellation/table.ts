@@ -23,10 +23,23 @@ const clamp = (v: number, min: number, max: number) =>
   Math.min(Math.max(v, min), Math.max(min, max));
 const clamp01 = (v: number) => clamp(v, 0, 1);
 
-function standingArea({ width, height }: Size) {
+/** גודל הדמות בפיקסלים: גדל עם השולחן, מ-TOKEN_SIZE ועד 96. */
+export function tokenSize({ width, height }: Size): number {
+  return Math.round(clamp(Math.min(width, height) * 0.13, TOKEN_SIZE, 96));
+}
+
+/** השוליים שגדלים עם הדמות. בדמות של TOKEN_SIZE הם TABLE_INSET. */
+export function tableInset(size: Size) {
+  const t = tokenSize(size);
+  return { side: t / 2 + 20, top: t / 2 + 18, bottom: t + 26 };
+}
+
+function standingArea(size: Size) {
+  const inset = tableInset(size);
   return {
-    width: Math.max(1, width - 2 * TABLE_INSET.side),
-    height: Math.max(1, height - TABLE_INSET.top - TABLE_INSET.bottom),
+    inset,
+    width: Math.max(1, size.width - 2 * inset.side),
+    height: Math.max(1, size.height - inset.top - inset.bottom),
   };
 }
 
@@ -34,8 +47,8 @@ function standingArea({ width, height }: Size) {
 export function toTablePoint(pos: Point, size: Size): Point {
   const area = standingArea(size);
   return {
-    x: TABLE_INSET.side + pos.x * area.width,
-    y: TABLE_INSET.top + pos.y * area.height,
+    x: area.inset.side + pos.x * area.width,
+    y: area.inset.top + pos.y * area.height,
   };
 }
 
@@ -43,8 +56,8 @@ export function toTablePoint(pos: Point, size: Size): Point {
 export function toRelative(point: Point, size: Size): Point {
   const area = standingArea(size);
   return {
-    x: clamp01((point.x - TABLE_INSET.side) / area.width),
-    y: clamp01((point.y - TABLE_INSET.top) / area.height),
+    x: clamp01((point.x - area.inset.side) / area.width),
+    y: clamp01((point.y - area.inset.top) / area.height),
   };
 }
 
@@ -92,18 +105,19 @@ export function keepInside(point: Point, size: Size, pad: number): Point {
  * השורה האחרונה (אולי חלקית) היא התחתונה.
  */
 export function waitingPoints(count: number, size: Size): Point[] {
+  const t = tokenSize(size);
   const perRow = Math.max(
     1,
-    Math.floor(size.width / (size.width < 360 ? 78 : 88))
+    Math.floor(size.width / (size.width < 360 ? t + 22 : t + 32))
   );
-  const gap = Math.min(88, size.width / perRow);
+  const gap = Math.min(t + 32, size.width / perRow);
   const rows = Math.ceil(count / perRow);
   return Array.from({ length: count }, (_, i) => {
     const row = Math.floor(i / perRow);
     const inRow = row < rows - 1 ? perRow : count - perRow * (rows - 1);
     return {
       x: size.width / 2 + ((inRow - 1) / 2 - (i % perRow)) * gap,
-      y: size.height - 72 - (rows - 1 - row) * 106,
+      y: size.height - (t / 2 + 44) - (rows - 1 - row) * (t + 50),
     };
   });
 }

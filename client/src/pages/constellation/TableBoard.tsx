@@ -3,12 +3,12 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type CSSProperties,
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
 import {
   GAZE_STEP,
-  TOKEN_SIZE,
   angleBetween,
   getCard,
   keepInside,
@@ -18,6 +18,7 @@ import {
   shortestTurn,
   toRelative,
   toTablePoint,
+  tokenSize,
   turnFigure,
   waitingPoints,
   type Placement,
@@ -29,12 +30,12 @@ import {
 import { figureName, focusBackground, gazeWords } from "./model";
 
 const DRAG_START = 6; // פיקסלים: פחות מזה נחשב לחיצה
-const RING_RADIUS = 64;
+const RING_GAP = 36; // מקצה הדמות אל טבעת הכיוונים, מעבר לחצי הדמות
 const DOT_PAD = 22; // חצי יעד מגע של 44px
 const KEY_STEP = 0.05;
 const DIRECTIONS = Array.from({ length: 8 }, (_, i) => i * GAZE_STEP);
 
-const place = ({ x, y }: Point, size = TOKEN_SIZE) =>
+const place = ({ x, y }: Point, size: number) =>
   `translate(${x - size / 2}px, ${y - size / 2}px)`;
 
 type Gesture =
@@ -96,6 +97,7 @@ export function TableBoard({
     };
   }, []);
 
+  const token = size ? tokenSize(size) : 0; // הדמויות מוצגות רק אחרי מדידה
   const waitingAt = size ? waitingPoints(table.waiting.length, size) : [];
   const centerOf = (id: string): Point | undefined => {
     if (!size) return undefined;
@@ -111,7 +113,7 @@ export function TableBoard({
           deg,
           // ליד הקצה הנקודה נצמדת פנימה, כדי שכל שמונת הכיוונים יהיו בהישג יד
           at: keepInside(
-            pointAt(selectedCenter, deg, RING_RADIUS),
+            pointAt(selectedCenter, deg, token / 2 + RING_GAP),
             size,
             DOT_PAD
           ),
@@ -124,7 +126,11 @@ export function TableBoard({
 
   const local = (e: PointerEvent): Point => {
     const box = root.current!.getBoundingClientRect();
-    return { x: e.clientX - box.left, y: e.clientY - box.top };
+    const { clientLeft, clientTop } = root.current!; // המסגרת לא חלק מהשולחן
+    return {
+      x: e.clientX - box.left - clientLeft,
+      y: e.clientY - box.top - clientTop,
+    };
   };
 
   const commitDrag = (id: string) => {
@@ -133,9 +139,9 @@ export function TableBoard({
     dragPos.current = null;
     setDraggingId(null);
     // אם הדמות חזרה בדיוק למקומה, React לא יכתוב את המיקום שוב: כותבים אותו כאן
-    const token = tokenOf(id);
-    if (token && pos && size)
-      token.style.transform = place(toTablePoint(pos, size));
+    const el = tokenOf(id);
+    if (el && pos && size)
+      el.style.transform = place(toTablePoint(pos, size), token);
     if (pos) update(t => moveFigure(t, id, pos));
   };
 
@@ -224,9 +230,9 @@ export function TableBoard({
     dragPos.current = toRelative({ x: at.x - grab.x, y: at.y - grab.y }, size);
     cancelAnimationFrame(frame.current);
     frame.current = requestAnimationFrame(() => {
-      const token = tokenOf(id);
-      if (token && dragPos.current)
-        token.style.transform = place(toTablePoint(dragPos.current, size));
+      const el = tokenOf(id);
+      if (el && dragPos.current)
+        el.style.transform = place(toTablePoint(dragPos.current, size), token);
     });
   };
 
@@ -293,13 +299,14 @@ export function TableBoard({
   ].sort((a, b) => Number(a.figure.id.slice(1)) - Number(b.figure.id.slice(1)));
   const guideBottom =
     size && waitingAt.length
-      ? size.height - Math.min(...waitingAt.map(p => p.y)) + TOKEN_SIZE / 2
+      ? size.height - Math.min(...waitingAt.map(p => p.y)) + token / 2
       : 0;
 
   return (
     <div
       ref={root}
       className="cst-board"
+      style={size ? ({ "--tok": `${token}px` } as CSSProperties) : undefined}
       role="group"
       aria-label="השולחן"
       onPointerDown={onPointerDown}
@@ -336,6 +343,7 @@ export function TableBoard({
             figure={figure}
             rotation={rotation}
             at={centerOf(figure.id)!}
+            size={token}
             selected={figure.id === selectedId}
             dragging={figure.id === draggingId}
             onToggle={() =>
@@ -359,6 +367,7 @@ function FigureToken({
   figure,
   rotation,
   at,
+  size,
   selected,
   dragging,
   onToggle,
@@ -367,6 +376,7 @@ function FigureToken({
   figure: WaitingFigure;
   rotation: number | null;
   at: Point;
+  size: number;
   selected: boolean;
   dragging: boolean;
   onToggle: () => void;
@@ -392,7 +402,7 @@ function FigureToken({
           : `${name}, החץ ${gazeWords(rotation)}`
       }
       aria-describedby="cst-board-keys"
-      style={{ transform: place(at) }}
+      style={{ transform: place(at, size) }}
       // מגע ועכבר מטופלים בשולחן; כאן רק לחיצה מהמקלדת או מקורא מסך
       onClick={e => {
         if (e.detail === 0) onToggle();

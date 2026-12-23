@@ -15,6 +15,8 @@ import {
   shortestTurn,
   snapAngle,
   startTable,
+  tableInset,
+  tokenSize,
   toRelative,
   toTablePoint,
   turnFigure,
@@ -103,6 +105,27 @@ describe("constellation table geometry", () => {
       }
     const [first, second] = waitingPoints(2, PHONE);
     expect(first.x).toBeGreaterThan(second.x); // מימין לשמאל
+  });
+});
+
+describe("constellation token size", () => {
+  it("grows with the shorter side of the table, between 56 and 96", () => {
+    expect(tokenSize({ width: 390, height: 620 })).toBe(56);
+    expect(tokenSize({ width: 980, height: 720 })).toBe(94);
+    expect(tokenSize({ width: 1920, height: 950 })).toBe(96);
+    expect(tableInset(PHONE)).toEqual(TABLE_INSET);
+  });
+
+  it("keeps the phone layout exactly as it was", () => {
+    expect(toTablePoint({ x: 0, y: 0 }, PHONE)).toEqual({ x: 48, y: 46 });
+    expect(toTablePoint({ x: 1, y: 1 }, PHONE)).toEqual({ x: 342, y: 602 });
+    expect(waitingPoints(5, PHONE)).toEqual([
+      { x: 327, y: 506 },
+      { x: 239, y: 506 },
+      { x: 151, y: 506 },
+      { x: 63, y: 506 },
+      { x: 195, y: 612 },
+    ]);
   });
 });
 

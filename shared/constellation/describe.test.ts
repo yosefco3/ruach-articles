@@ -81,6 +81,19 @@ describe("describeTable", () => {
     expect(of(aside, "between")).toEqual([]);
   });
 
+  it("between: the width of the line grows with the figures on a large table", () => {
+    const large = { width: 980, height: 720 }; // דמות של 94
+    const at = (id: string, x: number, y: number, deg: number) =>
+      fig(id, x, y, deg, large);
+    const facts = describeTable(
+      [at("a", 200, 300, 90), at("b", 700, 300, 270), at("c", 450, 340, 0)],
+      large
+    );
+    expect(of(facts, "between")).toEqual([
+      { type: "between", id: "c", a: "a", b: "b" },
+    ]);
+  });
+
   it("behind lists those at the figure's back, nearest first", () => {
     const facts = describeTable(
       [

@@ -3,10 +3,10 @@
  * x/y יחסיים לרוחב ולגובה שונים, ולכן הכול מחושב על נקודות בפיקסלים, לפי גודל השולחן שבו הציבו.
  */
 import {
-  TOKEN_SIZE,
   angleBetween,
   normalizeAngle,
   toTablePoint,
+  tokenSize,
   type Point,
   type Size,
 } from "./table";
@@ -60,6 +60,7 @@ export function describeTable(
     if (seen) seenBy.set(f.id, seen.id);
   }
 
+  const halfToken = tokenSize(size) / 2;
   const facts: TableFact[] = [];
   for (const [from, to] of Array.from(seenBy)) {
     if (seenBy.get(to) !== from) facts.push({ type: "looksAt", from, to });
@@ -74,7 +75,7 @@ export function describeTable(
     for (const b of figures.slice(i + 1)) {
       if (!faces(a, b) || !faces(b, a)) continue;
       for (const c of figures)
-        if (c !== a && c !== b && standsBetween(c.at, a.at, b.at))
+        if (c !== a && c !== b && standsBetween(c.at, a.at, b.at, halfToken))
           facts.push({ type: "between", id: c.id, a: a.id, b: b.id });
     }
   });
@@ -102,14 +103,19 @@ export function describeTable(
 }
 
 /** `c` על הקטע שבין `a` ל-`b`, בערך ברוחב של דמות, ולא צמודה לאחד הקצוות. */
-function standsBetween(c: Point, a: Point, b: Point): boolean {
+function standsBetween(
+  c: Point,
+  a: Point,
+  b: Point,
+  halfToken: number
+): boolean {
   const ab = { x: b.x - a.x, y: b.y - a.y };
   const length = Math.hypot(ab.x, ab.y);
   if (length < SAME_SPOT) return false;
   const ac = { x: c.x - a.x, y: c.y - a.y };
   const along = (ac.x * ab.x + ac.y * ab.y) / length ** 2;
   const aside = Math.abs(ac.x * ab.y - ac.y * ab.x) / length;
-  return along > 0.1 && along < 0.9 && aside <= TOKEN_SIZE / 2;
+  return along > 0.1 && along < 0.9 && aside <= halfToken;
 }
 
 /** דמות אחת שרחוקה מכולם, יחסית לאחרות. אצל שתי דמויות המרחק הוא הדדי, ולכן אין כזאת. */
