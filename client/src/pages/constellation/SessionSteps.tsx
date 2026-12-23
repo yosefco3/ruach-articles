@@ -306,9 +306,12 @@ export function SavedStep({
       <h1 tabIndex={-1}>{unsaved ? "סוף הסשן" : "הסשן נשמר"}</h1>
       {!unsaved && (
         <p className="cst-note">
-          {session.aiInterpretation
-            ? "הוא נמצא במכשיר הזה. לפירוש נשלחו רק הקלפים והמקומות שלהם."
-            : "הוא נמצא במכשיר הזה, ולא נשלח לשום מקום."}
+          {session.aiRequested
+            ? "הוא נמצא במכשיר הזה. לפירוש נשלחו השולחן ומה שכתבת בסשן, בלי השמות שנתת לדמויות."
+            : session.aiInterpretation
+              ? // פירוש שהתקבל לפני שהכוונה וההערות נשלחו
+                "הוא נמצא במכשיר הזה. לפירוש נשלחו רק הקלפים והמקומות שלהם."
+              : "הוא נמצא במכשיר הזה, ולא נשלח לשום מקום."}
         </p>
       )}
       <div className="cst-pair">
@@ -360,6 +363,7 @@ export function SavedStep({
       </label>
       <InterpretationPanel
         session={session}
+        onRequest={() => update(s => ({ ...s, aiRequested: true }))}
         onResult={aiInterpretation => update(s => ({ ...s, aiInterpretation }))}
       />
       <EranLine />

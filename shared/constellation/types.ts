@@ -47,7 +47,7 @@ export interface Placement {
   rotation: number; // לאן הדמות מסתכלת: 0 = למעלה, במעלות עם כיוון השעון
   label?: string; // שם אישי, למשל "סבתא רחל"; לא יוצא מהמכשיר
   movementCardId?: string;
-  note?: string; // לא יוצא מהמכשיר
+  note?: string; // יוצא מהמכשיר רק בבקשת פירוש (interpretation.ts)
 }
 
 export const SESSION_STEPS = [
@@ -84,6 +84,7 @@ export interface ConstellationSession {
   resourceCardId?: string;
   notes: string;
   lateNotes: { at: number; text: string }[];
+  aiRequested?: true; // נשלחה בקשת פירוש, גם אם הפירוש לא הגיע
   aiInterpretation?: string; // הפירוש שהתקבל. נשמר רק במכשיר
   feeling: { before: number | null; after: number | null }; // 1..10
 }

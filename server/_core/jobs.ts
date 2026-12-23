@@ -31,6 +31,9 @@ function sweep(now: number): void {
   });
 }
 
+// גם בשרת שקט, בלי עבודה חדשה ובלי poll, תוצאה לא נשארת בזיכרון מעבר ל-TTL (כך כתוב בעמוד הפרטיות)
+setInterval(() => sweep(Date.now()), 60_000).unref();
+
 /** מתחיל עבודה מיד (לא ממתין ל-poll) ומחזיר את המזהה. `run` לא אמור לזרוק — אבל אם כן, זו שגיאת עבודה. */
 export function startJob<T>(ownerId: number, run: () => Promise<T>): string {
   sweep(Date.now());

@@ -2,6 +2,8 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import {
   MAX_SENT_FIGURES,
+  MAX_SENT_INTENTION,
+  MAX_SENT_NOTE,
   getCard,
   getSpread,
   type CardGroup,
@@ -16,7 +18,8 @@ const cardOf = (group: CardGroup) =>
     .max(64)
     .refine(id => getCard(id)?.group === group, "UNKNOWN_CARD");
 
-// strict: שם, הערה או כוונה שנשלחו בטעות נדחים ולא נבלעים בשקט
+// strict: שם, הערה או כוונה שנשלחו בטעות נדחים ולא נבלעים בשקט.
+// ההערה והכוונה הן היום שדות מוכרים; השם האישי וכל שדה לא מוכר עדיין נדחים
 const figureSchema = z
   .object({
     n: z
@@ -29,6 +32,7 @@ const figureSchema = z
     y: z.number().min(0).max(1),
     rotation: z.number().min(0).max(360),
     movementCardId: cardOf("movement").optional(),
+    note: z.string().max(MAX_SENT_NOTE).optional(),
   })
   .strict();
 
@@ -49,7 +53,30 @@ const requestSchema = z
     sizeAfter: sizeSchema,
     before: z.array(figureSchema).min(1).max(MAX_SENT_FIGURES),
     after: z.array(figureSchema).min(1).max(MAX_SENT_FIGURES),
-    sentenceCardId: cardOf("sentence").optional(),
+    intention: z.string().max(MAX_SENT_INTENTION).optional(),
+    sentences: z
+      .array(
+        z
+          .object({
+            cardId: cardOf("sentence"),
+            to: z
+              .number()
+              .int()
+              .min(1)
+              .max(2 * MAX_SENT_FIGURES)
+              .optional(),
+          })
+          .strict()
+      )
+      .max(MAX_SENT_FIGURES)
+      .optional(),
+    feeling: z
+      .object({
+        before: z.number().int().min(1).max(10).nullable(),
+        after: z.number().int().min(1).max(10).nullable(),
+      })
+      .strict()
+      .optional(),
     resourceCardId: cardOf("resource").optional(),
   })
   .strict();
@@ -59,7 +86,7 @@ const running = new Set<number>();
 
 type InterpretJobResult = { interpretation: string; remaining: number | null };
 
-/** הפירוש של "השדה". הסשן עצמו נשאר בדפדפן; לכאן מגיעים רק קלפים ומקומות, ושום דבר מהם לא נשמר. */
+/** הפירוש של "השדה". הסשן עצמו נשאר בדפדפן; לכאן מגיעים הקלפים, המקומות ומה שהאדם כתב בסשן (בלי שמות אישיים), ושום דבר מהם לא נשמר במאגר ולא נרשם ביומן. */
 export const createConstellationRouter = (deps: RouterDeps) => {
   // כשהכלי מוסתר שום נוהל לא רץ: הפירוש עולה כסף ואפשר לקרוא לו גם בלי הממשק
   const visibleProcedure = protectedProcedure.use(({ next }) => {
@@ -108,9 +135,11 @@ export const createConstellationRouter = (deps: RouterDeps) => {
           } catch (err) {
             console.error(
               `[constellation] interpret failed after ${Date.now() - t0}ms:`,
-              err instanceof Error ? err.message : err
+              // רק שם השגיאה: הודעה של הספק עלולה לצטט את מה שהאדם כתב
+              err instanceof Error ? err.name : "error"
             );
-            throw err;
+            // גם ההודעה שנשמרת בעבודה וחוזרת ללקוח היא כללית, מאותה סיבה
+            throw new Error("INTERPRET_FAILED");
           }
           console.log(
             `[constellation] interpret ok (${input.after.length} figures) in ${Date.now() - t0}ms`
