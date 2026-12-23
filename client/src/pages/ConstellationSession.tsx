@@ -11,7 +11,13 @@ import {
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { ConstellationShell } from "./constellation/ConstellationShell";
 import { FINISHED_PATH } from "./constellation/InterpretationPanel";
+import {
+  GuideStrip,
+  SessionGuide,
+  useWideScreen,
+} from "./constellation/SessionGuide";
 import { StepHeader, StepNav, Why } from "./constellation/SessionParts";
+import { guideScreen } from "./constellation/guide";
 import {
   ClosingStep,
   IntentionStep,
@@ -53,6 +59,7 @@ export default function ConstellationSession() {
   const { session, found, unsaved, update, resume, startOver } =
     useConstellationSession(asked);
   const [showFirst, setShowFirst] = useState(false);
+  const wide = useWideScreen();
 
   useEffect(() => {
     if (session?.step === "saved" && !finished)
@@ -112,10 +119,18 @@ export default function ConstellationSession() {
     update(s => goBack(s));
   };
   const onTable = step === "placing" || step === "adjusting";
+  const strip = !wide && <GuideStrip session={session} spread={spread} />;
 
   return (
     <ConstellationShell>
-      <div className="cst-full">
+      <div className="cst-full cst-guided">
+        {wide && (
+          <SessionGuide
+            key={guideScreen(session)}
+            session={session}
+            spread={spread}
+          />
+        )}
         {onTable ? (
           <>
             <h1 className="sr-only">{STEP_TITLES[step]}</h1>
@@ -150,16 +165,22 @@ export default function ConstellationSession() {
               guideLead={step === "placing" ? PLACING_LINE : undefined}
               idleBar={<StepHeader step={step} />}
               lead={
-                step === "adjusting" && (
-                  <div className="cst-lead">
-                    <p>
-                      {showFirst
-                        ? "כך זה היה בהתחלה."
-                        : spread.guidance.adjusting}
-                    </p>
-                    <Why step="adjusting" floating />
-                  </div>
-                )
+                <>
+                  {strip}
+                  {step === "adjusting" && (
+                    <div
+                      className="cst-lead"
+                      data-first={showFirst || undefined}
+                    >
+                      <p>
+                        {showFirst
+                          ? "כך זה היה בהתחלה."
+                          : spread.guidance.adjusting}
+                      </p>
+                      <Why step="adjusting" floating />
+                    </div>
+                  )}
+                </>
               }
             />
           </>
@@ -168,6 +189,7 @@ export default function ConstellationSession() {
             <div className="cst-bar">
               <StepHeader step={step} />
             </div>
+            {strip}
             <div className="cst-page" key={place} ref={page}>
               <div>
                 {step === "intention" && <IntentionStep {...props} />}

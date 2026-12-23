@@ -56,7 +56,11 @@ export function Why({
     return () => document.removeEventListener("pointerdown", close, true);
   }, [open, floating]);
   return (
-    <div ref={root} data-floating={floating || undefined}>
+    <div
+      ref={root}
+      className="cst-why-toggle"
+      data-floating={floating || undefined}
+    >
       <button
         type="button"
         className="cst-link"

@@ -102,7 +102,7 @@ function TableOverview({ session, spread }: StepProps) {
           ))}
         </ul>
       )}
-      <p className="cst-question">{spread.guidance.observing}</p>
+      <p className="cst-question cst-in-guide">{spread.guidance.observing}</p>
     </>
   );
 }
@@ -271,7 +271,7 @@ function SentencePage({ session, spread, update }: StepProps) {
           </div>
         </>
       )}
-      <p className="cst-note">{spread.guidance.closing}</p>
+      <p className="cst-note cst-in-guide">{spread.guidance.closing}</p>
       <Why step="closing" />
       {choosing && (
         <SentenceListSheet
