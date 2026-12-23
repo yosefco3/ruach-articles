@@ -69,7 +69,7 @@ Full-stack: React frontend + Express/tRPC backend מעל MySQL, SSR מלא.
   קוד טהור משותף ל-client+server; הטקסט הערוך בלבד חי ב-DB.
 - `client/src/pages/iching/` — מודולי לוגיקה טהורים לדף הקריאה (`model.ts` מיזוג
   מבנה+טקסט, `reveal.ts` תזמון האנימציה) + טסטים colocated.
-- `shared/constellation/visibility.ts` — **`CONSTELLATION_VISIBLE` (כרגע `false`): המתג שמסתיר את כל "השדה"**. כבוי: `/constellation*` עונים 404 (לקוח ו-SSR), `constellation.*` ב-tRPC נדחים ב-`NOT_FOUND` (דרך `deps.constellationVisible`), והפסקאות על הכלי יורדות מ-`/privacy`. הקוד, הקלפים והטבלה נשארים.
+- `shared/constellation/visibility.ts` — **`CONSTELLATION_VISIBLE` (כרגע `true`): המתג שמסתיר את כל "השדה"**. כבוי: `/constellation*` עונים 404 (לקוח ו-SSR), `constellation.*` ב-tRPC נדחים ב-`NOT_FOUND` (דרך `deps.constellationVisible`), והפסקאות על הכלי יורדות מ-`/privacy`. הקוד, הקלפים והטבלה נשארים.
 - `shared/constellation/` — **"השדה", כלי קונסטלציה משפחתית (בבנייה)**: טיפוסים,
   חפיסה של 80 קלפים (20 דמויות, 25 תנועות נפש, 15 משאבים, 20 משפטי ריפוי בלי תמונה), 7 פריסות (`spreads.ts`) ושליפה (`deal`/`shuffled` על `secureRng` של הטארוט). סשנים יישמרו רק במכשיר, בלי DB.
   האיורים ב-`client/public/constellation-cards/<id>.webp` (2:3).
@@ -279,6 +279,7 @@ _TODO: לאמת את מעברי הסטטוס מול הקוד._
 ## היסטוריית שינויים משמעותיים / Significant change history
 | תאריך / Date | שינוי / Change | קבצים עיקריים / Key files |
 |---|---|---|
+| 2026-12-23 | **Constellation back on**: `CONSTELLATION_VISIBLE = true`. Still unlisted: no menu link, not in the sitemap, `noindex`. Privacy text and date restored with it. | `shared/constellation/visibility.ts`, `client/src/pages/Privacy.tsx` |
 | 2026-12-13 | **Constellation hidden**: one flag, `CONSTELLATION_VISIBLE = false`, turns the four `/constellation*` pages into real 404s, rejects the three tRPC procedures and drops the tool from the privacy text. Nothing deleted; flipping the flag brings it back. | `shared/constellation/visibility.ts`, `client/src/routes/public.tsx`, `server/seo.ts`, `server/routers/constellation.router.ts`, `client/src/pages/Privacy.tsx` |
 | 2026-12-12 | **Constellation AI interpretation (M3, step 11)**: an optional button at the end of a session. Sends only card ids, positions and directions; names, notes, intention and feeling stay on the device (whitelist on the client, strict schema on the server, both tested). New table `constellationAiUsage` (migration 0027). Reloading the last page reopens the finished session (`?done=1`). Privacy page updated. | `server/constellationAi.ts`, `server/routers/constellation.router.ts`, `shared/constellation/interpretation.ts`, `client/src/pages/constellation/InterpretationPanel.tsx`, `Privacy.tsx`, `drizzle/0027*` |
 | 2026-12-12 | **Constellation session (M3, step 10)**: unlisted, `noindex` `/constellation/session`. Six steps, one movement card per placed figure, a table description computed on the device, press-and-hold to see the first layout, a sentence said aloud, a resource card, a feeling scale before and after, and the ERAN line. Autosaved to IndexedDB on the device only (Dexie), resumed from the same point, waiting figures included. Privacy page updated. | `shared/constellation/{session,describe}.ts`, `client/src/pages/ConstellationSession.tsx`, `client/src/pages/constellation/`, `Privacy.tsx` |

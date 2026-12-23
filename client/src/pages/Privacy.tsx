@@ -12,7 +12,7 @@ import { ContactLine, LegalH2, LegalList, LegalPage, legalLinkClass } from "@/co
  * a new stored field, analytics, payments — update this text and LAST_UPDATED.
  */
 
-export const PRIVACY_LAST_UPDATED = "13 בדצמבר 2026";
+export const PRIVACY_LAST_UPDATED = "23 בדצמבר 2026";
 
 export default function Privacy() {
   return (
