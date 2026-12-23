@@ -1,16 +1,16 @@
 # Test Coverage Graph
 
-_נוצר אוטומטית ב: 2026-12-23 13:50_
+_נוצר אוטומטית ב: 2026-12-23 15:06_
 
 ## סיכום / Summary
 
 | מדד / Metric | ערך / Value |
 |---|---|
-| קבצי קוד / source files | 294 |
-| מכוסים / covered | 84 |
-| ללא טסט / uncovered | 210 |
+| קבצי קוד / source files | 297 |
+| מכוסים / covered | 85 |
+| ללא טסט / uncovered | 212 |
 | כיסוי / coverage | 28% →0% |
-| טסטים עוברים / passing | 943 ✅ |
+| טסטים עוברים / passing | 970 ✅ |
 | טסטים נכשלים / failing | 0 ❌ |
 
 ## מיפוי קוד → טסטים / Source → Tests
@@ -81,6 +81,7 @@ _נוצר אוטומטית ב: 2026-12-23 13:50_
 | `client/src/pages/TarotReading.tsx` | `client/src/pages/TarotReading.test.tsx` |
 | `client/src/pages/books/adminForm.ts` | `client/src/pages/books/adminForm.test.ts` |
 | `client/src/pages/books/articleKind.ts` | `client/src/pages/books/articleKind.test.ts` |
+| `client/src/pages/constellation/guide.ts` | `client/src/pages/constellation/guide.test.tsx` |
 | `client/src/pages/constellation/store.ts` | `client/src/pages/constellation/store.test.ts` |
 | `client/src/pages/events/format.ts` | `client/src/pages/events/format.test.ts` |
 | `client/src/pages/iching/model.ts` | `client/src/pages/iching/model.test.ts` |
@@ -277,6 +278,7 @@ _נוצר אוטומטית ב: 2026-12-23 13:50_
 | 🟡 MEDIUM | `client/src/pages/constellation/ConstellationShell.tsx` |
 | 🟡 MEDIUM | `client/src/pages/constellation/InterpretationPanel.tsx` |
 | 🟡 MEDIUM | `client/src/pages/constellation/MiniTable.tsx` |
+| 🟡 MEDIUM | `client/src/pages/constellation/SessionGuide.tsx` |
 | 🟡 MEDIUM | `client/src/pages/constellation/SessionParts.tsx` |
 | 🟡 MEDIUM | `client/src/pages/constellation/SessionSteps.tsx` |
 | 🟡 MEDIUM | `client/src/pages/constellation/Sheet.tsx` |
@@ -285,6 +287,7 @@ _נוצר אוטומטית ב: 2026-12-23 13:50_
 | 🟡 MEDIUM | `client/src/pages/constellation/TableDialogs.tsx` |
 | 🟡 MEDIUM | `client/src/pages/constellation/TableWorkspace.tsx` |
 | 🟡 MEDIUM | `client/src/pages/constellation/content.ts` |
+| 🟡 MEDIUM | `client/src/pages/constellation/guideText.ts` |
 | 🟡 MEDIUM | `client/src/pages/constellation/model.ts` |
 | 🟡 MEDIUM | `client/src/pages/constellation/sessionText.ts` |
 | 🟡 MEDIUM | `client/src/pages/constellation/useConstellationSession.ts` |
