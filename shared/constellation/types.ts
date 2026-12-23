@@ -60,6 +60,13 @@ export const SESSION_STEPS = [
 ] as const;
 export type SessionStep = (typeof SESSION_STEPS)[number];
 
+/** משפט שנאמר, או שעומד להיאמר, לדמות אחת. */
+export interface SessionSentence {
+  targetId?: string; // Placement.id של הדמות שאליה אומרים את המשפט; ריק כשאין על השולחן דמות חוץ מ"אני"
+  cardId: string; // קלף מקבוצת sentence
+  said?: true; // נקבע ב"אמרתי"
+}
+
 export interface ConstellationSession {
   id: string;
   createdAt: number;
@@ -73,8 +80,7 @@ export interface ConstellationSession {
   adjustedSize?: Size; // גודל השולחן בתיקון, שבו ההוראה תופסת שורה והשולחן נמוך יותר
   initialLayout: Placement[]; // כמו שהונח, לפני התיקון
   finalLayout: Placement[]; // ריק עד סוף התיקון
-  sentenceCardIds: string[];
-  sentenceTargetId?: string; // Placement.id של הדמות שאליה אומרים את המשפט
+  sentences: SessionSentence[]; // האחרון הוא זה שעל המסך, ורק הוא יכול להיות שעוד לא נאמר
   resourceCardId?: string;
   notes: string;
   lateNotes: { at: number; text: string }[];

@@ -6,8 +6,12 @@ import {
   describeTable,
   factLines,
   getCard,
+  pickSentence,
   redrawResource,
   redrawSentence,
+  saidSentences,
+  sentenceFor,
+  sentenceTargetsLeft,
   setFigureNote,
   type ConstellationSession,
   type Spread,
@@ -222,9 +226,12 @@ export function ClosingStep(props: StepProps) {
 
 function SentencePage({ session, spread, update }: StepProps) {
   const [choosing, setChoosing] = useState(false);
-  const card = getCard(session.sentenceCardIds[0] ?? "");
+  const last = session.sentences.at(-1);
+  const card = getCard(last?.cardId ?? "");
   const others = session.table.placed.filter(p => p.cardId !== "self");
-  const target = others.find(p => p.id === session.sentenceTargetId);
+  const target = others.find(p => p.id === last?.targetId);
+  const said = new Set(saidSentences(session).map(e => e.targetId));
+  const another = said.size > 0 && sentenceTargetsLeft(session).length > 0;
   if (!card) return null;
   return (
     <>
@@ -256,14 +263,15 @@ function SentencePage({ session, spread, update }: StepProps) {
       {GRIEF_SENTENCES.includes(card.id) && <EranLine />}
       {others.length > 1 && (
         <>
-          <p>למי?</p>
+          <p>{another ? "משפט לדמות נוספת" : "למי?"}</p>
           <div className="cst-chips" role="group" aria-label="למי">
             {others.map(p => (
               <button
                 key={p.id}
                 type="button"
                 aria-pressed={p.id === target?.id}
-                onClick={() => update(s => ({ ...s, sentenceTargetId: p.id }))}
+                data-said={said.has(p.id) || undefined}
+                onClick={() => update(s => sentenceFor(s, p.id))}
               >
                 {figureName(p)}
               </button>
@@ -276,7 +284,7 @@ function SentencePage({ session, spread, update }: StepProps) {
       {choosing && (
         <SentenceListSheet
           onPick={id => {
-            update(s => ({ ...s, sentenceCardIds: [id] }));
+            update(s => pickSentence(s, id));
             setChoosing(false);
           }}
           onClose={() => setChoosing(false)}
@@ -292,7 +300,7 @@ export function SavedStep({
   unsaved,
 }: StepProps & { unsaved: boolean }) {
   const { before, after } = session.feeling;
-  const sentence = getCard(session.sentenceCardIds[0] ?? "");
+  const said = saidSentences(session);
   return (
     <>
       <h1 tabIndex={-1}>{unsaved ? "סוף הסשן" : "הסשן נשמר"}</h1>
@@ -325,11 +333,19 @@ export function SavedStep({
           התחלת ב־{before} וסיימת ב־{after}.
         </p>
       )}
-      {sentence && (
-        <p data-group="sentence" className="cst-question cst-tint">
-          {sentence.title}
-        </p>
-      )}
+      {said.map(({ targetId, cardId }) => {
+        const target = session.table.placed.find(p => p.id === targetId);
+        return (
+          <p
+            key={targetId ?? cardId}
+            data-group="sentence"
+            className="cst-question cst-tint"
+          >
+            {said.length > 1 && target && `אל ${figureName(target)}: `}
+            {getCard(cardId)?.title}
+          </p>
+        );
+      })}
       <label className="cst-field">
         משהו שתרצה לזכור?
         <textarea

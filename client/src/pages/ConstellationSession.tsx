@@ -31,7 +31,7 @@ import { useConstellationSession } from "./constellation/useConstellationSession
 
 const HOLD_MS = 300; // לחיצה קצרה משאירה את "איך היה?" פתוח, ולחיצה ארוכה סוגרת בעזיבה
 
-function nextLabel({ step, page, table }: Session): string {
+function nextLabel({ step, page, table, sentences }: Session): string {
   switch (step) {
     case "intention":
       return "לשולחן";
@@ -43,7 +43,11 @@ function nextLabel({ step, page, table }: Session): string {
     case "adjusting":
       return "לסגירה";
     case "closing":
-      return ["אמרתי", "הלאה", "לשמירה"][page];
+      if (page === 0) {
+        const last = sentences.at(-1);
+        return last && !last.said ? "אמרתי" : "הלאה";
+      }
+      return page === 1 ? "הלאה" : "לשמירה";
     case "saved":
       return "סיום";
   }

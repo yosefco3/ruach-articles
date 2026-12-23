@@ -743,6 +743,9 @@ html:has(.cst-full) {
   padding: 0 12px;
   font-size: 16px;
 }
+.cst-chips [data-said]::before {
+  content: "✓ ";
+}
 .cst-chips [aria-pressed="true"],
 .cst-scale [aria-pressed="true"],
 .cst-hold[aria-pressed="true"] {

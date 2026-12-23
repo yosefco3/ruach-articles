@@ -43,6 +43,7 @@ export function interpretationRequest(
   const initial = s.initialLayout.slice(0, MAX_SENT_FIGURES);
   const final = s.finalLayout.slice(0, MAX_SENT_FIGURES);
   const keys = Array.from(new Set([...initial, ...final].map(key)));
+  const sentenceCardId = s.sentences.find(e => e.said)?.cardId;
   const send = (p: Placement): SentFigure => ({
     n: keys.indexOf(key(p)) + 1,
     cardId: p.cardId,
@@ -57,7 +58,7 @@ export function interpretationRequest(
     sizeAfter: sendSize(s.adjustedSize ?? s.tableSize),
     before: initial.map(send),
     after: final.map(send),
-    ...(s.sentenceCardIds[0] && { sentenceCardId: s.sentenceCardIds[0] }),
+    ...(sentenceCardId && { sentenceCardId }),
     ...(s.resourceCardId && { resourceCardId: s.resourceCardId }),
   };
 }
