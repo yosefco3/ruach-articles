@@ -44,6 +44,15 @@ describe("factLines", () => {
     );
   });
 
+  it("says a gaze into the gap between two is toward both, the user first", () => {
+    expect(line({ type: "looksToward", from: "p3", to: ["p2", "p1"] })).toBe(
+      "המבט של אבא דוד פונה לכיוון שלך ושל אמא."
+    );
+    expect(line({ type: "looksToward", from: "p1", to: ["p2", "p3"] })).toBe(
+      "המבט שלך פונה לכיוון של אמא ושל אבא דוד."
+    );
+  });
+
   it("mentions only who stands behind the user", () => {
     expect(line({ type: "behind", id: "p1", behind: ["p2", "p3"] })).toBe(
       "מאחוריך: אמא ואבא דוד."

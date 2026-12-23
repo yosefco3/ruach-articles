@@ -55,7 +55,32 @@ describe("buildConstellationPrompt", () => {
   });
 
   it("says who looks at no one", () => {
-    expect(prompt).toContain("לא פונים לאף דמות: אח (1), אח (2).");
+    const turnedAway = [
+      ...request.before.slice(0, 2),
+      at(3, "brother", 0.1, 0.5, 270),
+      at(4, "brother", 0.9, 0.5, 90),
+    ];
+    expect(
+      buildConstellationPrompt({ ...request, before: turnedAway })
+    ).toContain("לא פונים לאף דמות: אח (1), אח (2).");
+  });
+
+  it("counts a gaze into the gap between two figures as a gaze", () => {
+    const text = buildConstellationPrompt({
+      ...request,
+      before: [
+        at(1, "self", 0.5, 0.9),
+        at(2, "mother", 0.1, 0.5, 270),
+        at(5, "father", 0.9, 0.5, 90),
+      ],
+    });
+    expect(text).toContain("המבט שלך פונה לכיוון של אמא ושל אבא.");
+    expect(text).not.toMatch(/לא פונים לאף דמות: [^\n]*אתה/);
+  });
+
+  it("asks for questions from the drawn cards, not a second description", () => {
+    for (const rule of ["אל תחזור עליו", "נולדות מקלף שנשלף"])
+      expect(prompt).toContain(rule);
   });
 
   it("asks for plain language, questions and no diagnosis", () => {

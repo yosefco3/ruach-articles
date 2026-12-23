@@ -14,6 +14,8 @@ import type { Placement } from "./types";
 
 /** המבט קופץ ב-45 מעלות, ולכן כל כיוון מכסה חצי צעד לכל צד. */
 const GAZE_HALF = 22.5;
+/** כשאין דמות בכיוון החץ עצמו, מי שעומדת עד צעד שלם ממנו עדיין נחשבת בכיוון המבט. */
+const GAZE_WIDE = 45;
 /** פחות מזה, שתי דמויות עומדות באותו מקום ואין ביניהן כיוון. */
 const SAME_SPOT = 1;
 /** דמות רחוקה: השכן הקרוב שלה רחוק פי כמה מהשכן הקרוב הטיפוסי. */
@@ -22,6 +24,7 @@ const FAR_RATIO = 1.5;
 export type TableFact =
   | { type: "mutual"; a: string; b: string } // מסתכלים זה על זה
   | { type: "looksAt"; from: string; to: string }
+  | { type: "looksToward"; from: string; to: [string, string] } // החץ פונה אל הרווח שבין שתיים
   | { type: "between"; id: string; a: string; b: string } // על הקו בין שניים שפונים זה לזה
   | { type: "behind"; id: string; behind: string[] } // מי עומד בגבה של הדמות
   | { type: "far"; id: string } // רחוקה מכל האחרים
@@ -51,13 +54,38 @@ export function describeTable(
   const faces = (f: Figure, o: Figure) =>
     inDirection(f, o, f.rotation, GAZE_HALF);
 
-  // כל דמות מסתכלת על הקרובה ביותר מבין אלה שנמצאות בכיוון החץ
+  /** כמה מעלות `o` סוטה מכיוון החץ של `f`: שלילי לצד אחד, חיובי לצד השני. */
+  const offGaze = (f: Figure, o: Figure) =>
+    normalizeAngle(angleBetween(f.at, o.at) - f.rotation + 180) - 180;
+  const nearestOf = (f: Figure, list: Figure[]) =>
+    [...list].sort((a, b) => distance(f, a) - distance(f, b))[0];
+
+  // כל דמות מסתכלת על הקרובה ביותר מבין אלה שנמצאות בכיוון החץ. כשאין שם איש,
+  // מי שעומדת קצת מהצד נחשבת, ומי שהחץ שלה פונה אל הרווח שבין שתיים מסתכלת לכיוון שתיהן.
   const seenBy = new Map<string, string>();
+  const towardBy = new Map<string, [string, string]>();
   for (const f of figures) {
-    const seen = others(f)
-      .filter(o => faces(f, o))
-      .sort((a, b) => distance(f, a) - distance(f, b))[0];
-    if (seen) seenBy.set(f.id, seen.id);
+    const direct = nearestOf(
+      f,
+      others(f).filter(o => faces(f, o))
+    );
+    if (direct) {
+      seenBy.set(f.id, direct.id);
+      continue;
+    }
+    const near = others(f).filter(o =>
+      inDirection(f, o, f.rotation, GAZE_WIDE)
+    );
+    const left = nearestOf(
+      f,
+      near.filter(o => offGaze(f, o) < 0)
+    );
+    const right = nearestOf(
+      f,
+      near.filter(o => offGaze(f, o) > 0)
+    );
+    if (left && right) towardBy.set(f.id, [left.id, right.id]);
+    else if (left || right) seenBy.set(f.id, (left ?? right).id);
   }
 
   const halfToken = tokenSize(size) / 2;
@@ -70,6 +98,8 @@ export function describeTable(
     )
       facts.push({ type: "mutual", a: from, b: to });
   }
+  for (const [from, to] of Array.from(towardBy))
+    facts.push({ type: "looksToward", from, to });
 
   figures.forEach((a, i) => {
     for (const b of figures.slice(i + 1)) {
@@ -96,7 +126,10 @@ export function describeTable(
   );
   if (far) facts.push({ type: "far", id: far });
 
-  const seen = new Set(Array.from(seenBy.values()));
+  const seen = new Set([
+    ...Array.from(seenBy.values()),
+    ...Array.from(towardBy.values()).flat(),
+  ]);
   for (const f of figures)
     if (!seen.has(f.id)) facts.push({ type: "unseen", id: f.id });
   return facts;
