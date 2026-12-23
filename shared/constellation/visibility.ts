@@ -7,4 +7,4 @@
  *
  * כשמחזירים ל-true: לעדכן את PRIVACY_LAST_UPDATED באותו קומיט.
  */
-export const CONSTELLATION_VISIBLE = false;
+export const CONSTELLATION_VISIBLE = true;
