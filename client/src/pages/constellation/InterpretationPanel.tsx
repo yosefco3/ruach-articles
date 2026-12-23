@@ -19,14 +19,16 @@ const toHtml = (text: string) =>
 export const FINISHED_PATH = "/constellation/session?done=1";
 
 /**
- * פירוש AI לשולחן, רק בלחיצה. מה שנשלח נבנה ב-`interpretationRequest`: קלפים ומקומות בלבד.
+ * פירוש AI לשולחן, רק בלחיצה. מה שנשלח נבנה ב-`interpretationRequest`: קלפים, מקומות ומה שנכתב בסשן, בלי שמות.
  * התוצאה עוברת ל-`onResult` ונשמרת עם הסשן במכשיר.
  */
 export function InterpretationPanel({
   session,
+  onRequest,
   onResult,
 }: {
   session: ConstellationSession;
+  onRequest: () => void; // הבקשה יוצאת מהמכשיר: מה שכתוב על המסך צריך לומר את זה גם אם הפירוש לא הגיע
   onResult: (interpretation: string) => void;
 }) {
   const { isAuthenticated, loading } = useAuth();
@@ -78,8 +80,9 @@ export function InterpretationPanel({
       ) : (
         <>
           <p className="cst-note">
-            בינה מלאכותית יכולה לתאר מה רואים על השולחן שלך ולהציע שאלות. נשלחים
-            אליה רק הקלפים והמקומות שלהם. השמות, ההערות והכוונה נשארים אצלך.{" "}
+            בינה מלאכותית יכולה לתאר מה רואים על השולחן שלך ולהציע שאלות. הפירוש
+            מקבל את השולחן ואת מה שכתבת בסשן. הוא לא מקבל את שמך ואת השמות שנתת
+            לדמויות, והאתר לא שומר את הטקסט.{" "}
             <Link href="/privacy">מדיניות הפרטיות</Link>
           </p>
           {loading ? null : !isAuthenticated ? (
@@ -102,7 +105,10 @@ export function InterpretationPanel({
               <button
                 type="button"
                 className="cst-hold"
-                onClick={() => job.run(interpretationRequest(session))}
+                onClick={() => {
+                  onRequest();
+                  job.run(interpretationRequest(session));
+                }}
               >
                 {failed ? "לנסות שוב" : "לקבל פירוש"}
               </button>

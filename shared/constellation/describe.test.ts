@@ -71,6 +71,35 @@ describe("describeTable", () => {
     ]);
   });
 
+  it("an arrow into the gap between two figures looks toward both", () => {
+    const facts = describeTable(
+      [fig("a", 300, 400, 0), fig("b", 200, 250, 0), fig("c", 400, 250, 0)],
+      SIZE
+    );
+    expect(of(facts, "looksToward")).toEqual([
+      { type: "looksToward", from: "a", to: ["b", "c"] },
+    ]);
+    expect(of(facts, "looksAt")).toEqual([]);
+    expect(of(facts, "unseen").map(f => f.id)).toEqual(["a"]);
+  });
+
+  it("a figure a little to the side of the arrow still counts as looked at", () => {
+    const facts = describeTable(
+      [fig("a", 300, 400, 0), fig("b", 200, 250, 0)],
+      SIZE
+    );
+    expect(of(facts, "looksAt")).toEqual([
+      { type: "looksAt", from: "a", to: "b" },
+    ]);
+    // מעבר לצעד שלם מהחץ כבר לא מסתכלים
+    const away = describeTable(
+      [fig("a", 300, 400, 0), fig("b", 100, 350, 0)],
+      SIZE
+    );
+    expect(of(away, "looksAt")).toEqual([]);
+    expect(of(away, "looksToward")).toEqual([]);
+  });
+
   it("between: a third figure stands on the line of two who face each other", () => {
     const pair = [fig("a", 100, 300, 90), fig("b", 500, 300, 270)];
     const on = describeTable([...pair, fig("c", 300, 310, 0)], SIZE);
@@ -143,7 +172,7 @@ describe("describeTable", () => {
   });
 
   it("uses pixels: the same relative x/y gives a different fact on a tall and a wide table", () => {
-    const placed = [fig("a", 100, 300, 135, TALL), fig("b", 250, 500, 0, TALL)];
+    const placed = [fig("a", 100, 300, 180, TALL), fig("b", 250, 500, 90, TALL)];
     const tall = describeTable(placed, TALL);
     const wide = describeTable(placed, WIDE);
     expect(of(tall, "looksAt")).toEqual([

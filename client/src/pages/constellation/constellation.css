@@ -743,6 +743,9 @@ html:has(.cst-full) {
   padding: 0 12px;
   font-size: 16px;
 }
+.cst-chips [data-said]::before {
+  content: "✓ ";
+}
 .cst-chips [aria-pressed="true"],
 .cst-scale [aria-pressed="true"],
 .cst-hold[aria-pressed="true"] {
@@ -1093,6 +1096,190 @@ html:has(.cst-full) {
   }
   .cst-figure[data-waiting] span {
     max-width: calc(var(--tok, 56px) + 20px);
+  }
+}
+
+/* המדריך של הסשן: בטלפון שורה מתחת לסרגל, ובמסך רחב עמודה ליד התוכן */
+.cst-guide-strip {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.cst-guide-strip > b,
+.cst-todo li::before {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  font-size: 16px;
+  font-weight: 400;
+}
+.cst-guide-strip > b {
+  flex: none;
+  border-color: var(--gold);
+  color: var(--gold);
+}
+/* תמיד שתי שורות, כדי שהשולחן לא ישנה גובה כשההוראה מתחלפת */
+.cst .cst-guide-strip > p {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  line-height: 1.4;
+  height: 2.8em;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  align-content: center;
+  overflow: hidden;
+}
+.cst-guide-strip > .cst-link {
+  flex: none;
+}
+.cst-guide {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.cst-sheet .cst-guide {
+  padding-top: 8px;
+}
+.cst .cst-guide h2 {
+  font-size: 30px;
+  color: var(--gold);
+}
+.cst .cst-kicker {
+  color: var(--gold);
+  font-size: 16px;
+}
+.cst .cst-todo {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: cst-todo;
+}
+.cst .cst-guide .cst-todo li {
+  position: relative;
+  margin: 0;
+  padding-inline-start: 40px;
+  line-height: 1.5;
+  counter-increment: cst-todo;
+  transition: opacity 200ms;
+}
+.cst-todo li::before {
+  content: counter(cst-todo);
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  color: var(--soft);
+}
+.cst-todo li[data-now]::before {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.cst .cst-guide .cst-todo li[data-done] {
+  opacity: 0.75;
+}
+.cst-todo li[data-done]::before {
+  content: "✓";
+  background: var(--gold);
+  border-color: var(--gold);
+  color: oklch(0.2 0.03 60);
+}
+.cst .cst-guide .cst-example {
+  display: block;
+  color: var(--soft);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.cst .cst-guide .cst-tip {
+  padding-inline-start: 12px;
+  border-inline-start: 2px solid var(--gold);
+  color: var(--soft);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.cst .cst-guide-strong {
+  font-weight: 500;
+}
+/* רשימת השלבים בשורות, כדי שהטור ייכנס בגובה המסך */
+.cst .cst-six {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin: auto 0 0;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+  counter-reset: cst-six;
+  color: var(--soft);
+  font-size: 16px;
+}
+.cst .cst-guide .cst-six li {
+  margin: 0;
+  counter-increment: cst-six;
+}
+.cst-six li::before {
+  content: counter(cst-six) ". ";
+}
+.cst-six [aria-current] {
+  color: var(--gold);
+}
+@media (min-width: 900px) and (min-height: 600px) {
+  .cst-full.cst-guided {
+    display: grid;
+    grid-template-columns: clamp(300px, 30vw, 380px) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+  }
+  /* הסרגל מעל עמודת התוכן בלבד, כמו בשלבי השולחן: הטור מתחיל באותו גובה בכל שלב */
+  .cst-guided > .cst-bar {
+    grid-area: 1 / 2 / 2 / -1;
+  }
+  .cst-guided > .cst-guide {
+    grid-area: 1 / 1 / 3 / 2;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 24px 24px 20px;
+  }
+  .cst .cst-guided > .cst-unsaved {
+    grid-area: 3 / 1 / 4 / 2;
+  }
+  .cst .cst-full.cst-guided > .cst-step-nav {
+    grid-area: 4 / 1 / 5 / 2;
+    padding-inline: 12px;
+  }
+  .cst-guided > :is(.cst-guide, .cst-unsaved, .cst-step-nav) {
+    border-inline-end: 1px solid var(--line);
+  }
+  .cst-guided > .cst-page {
+    grid-area: 2 / 2 / -1 / -1;
+  }
+  .cst-guided > .cst-work {
+    grid-area: 1 / 2 / -1 / -1;
+  }
+  /* המדריך כבר אומר את ה"למה", את שורת הפריסה ואת מה שכתוב על השולחן הריק */
+  .cst .cst-guided :is(.cst-why-toggle, .cst-board-guide, .cst-in-guide),
+  .cst .cst-guided .cst-lead:not([data-first]) {
+    display: none;
+  }
+  /* "כך זה היה בהתחלה" צף מעל השולחן, כדי שהשולחן לא יזוז בזמן ההחזקה */
+  .cst-guided > .cst-work {
+    position: relative;
+  }
+  .cst-guided .cst-lead {
+    position: absolute;
+    top: 52px;
+    inset-inline: 0;
+    background: var(--panel);
   }
 }
 

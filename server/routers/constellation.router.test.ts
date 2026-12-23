@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { SENTENCES } from "@shared/constellation";
 import { __resetJobs } from "../_core/jobs";
 import { adminCtx, makeCaller, publicCtx, userCtx } from "../test-helpers/trpc";
 
@@ -67,13 +68,20 @@ describe("constellation.interpret", () => {
 
   it.each([
     ["a name", { ...request, after: [{ ...figure, label: "יוסי" }] }],
-    ["a note", { ...request, after: [{ ...figure, note: "סוד" }] }],
-    ["an intention", { ...request, intention: "סוד" }],
+    ["the closing notes", { ...request, notes: "סוד" }],
+    ["an over-long intention", { ...request, intention: "א".repeat(501) }],
+    [
+      "an over-long note",
+      { ...request, after: [{ ...figure, note: "א".repeat(2001) }] },
+    ],
     [
       "free text as a card",
       { ...request, before: [{ ...figure, cardId: "סוד" }] },
     ],
-    ["a card from another group", { ...request, sentenceCardId: "self" }],
+    [
+      "a card from another group",
+      { ...request, sentences: [{ cardId: "self" }] },
+    ],
   ])("refuses a request with %s", async (_what, bad) => {
     const { caller, generateConstellationInterpretation } = makeCaller(
       userCtx(),
@@ -83,6 +91,23 @@ describe("constellation.interpret", () => {
       caller.constellation.interpret(bad as typeof request)
     ).rejects.toMatchObject({ code: "BAD_REQUEST" });
     expect(generateConstellationInterpretation).not.toHaveBeenCalled();
+  });
+
+  it("accepts what the person wrote, said and felt", async () => {
+    const { caller, generateConstellationInterpretation } = makeCaller(
+      userCtx(),
+      counting(0)
+    );
+    const full = {
+      ...request,
+      after: [{ ...figure, note: "הערה" }],
+      intention: "כוונה",
+      sentences: [{ cardId: SENTENCES[0].id, to: 1 }],
+      feeling: { before: 3, after: null },
+    };
+    const { jobId } = await caller.constellation.interpret(full);
+    await finish(caller, jobId);
+    expect(generateConstellationInterpretation).toHaveBeenCalledWith(full);
   });
 
   it("stops at the monthly limit", async () => {

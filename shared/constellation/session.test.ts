@@ -14,9 +14,14 @@ import {
   hasContent,
   moveFigure,
   newSession,
+  pickSentence,
   redrawResource,
   redrawSentence,
   removeFigure,
+  saidSentences,
+  sentenceFor,
+  sentenceTargetsLeft,
+  upgradeSession,
   type ConstellationSession,
 } from "./index";
 
@@ -72,6 +77,8 @@ describe("constellation session", () => {
     s = goNext(s, rng);
     expect([s.step, s.page]).toEqual(["adjusting", 0]);
     s = goNext(s, rng);
+    expect([s.step, s.page]).toEqual(["closing", 0]);
+    s = goNext(s, rng); // "אמרתי": נשארות דמויות, ולכן אותו מסך
     expect([s.step, s.page]).toEqual(["closing", 0]);
     for (let page = 1; page < CLOSING_PAGES; page++) {
       s = goNext(s, rng);
@@ -172,19 +179,19 @@ describe("constellation session", () => {
     const rng = seeded(21);
     let s = goNext(placeAll(atPlacing(lineage, 21).s), rng);
     while (s.step !== "closing") {
-      expect(s.sentenceCardIds).toEqual([]);
+      expect(s.sentences).toEqual([]);
       expect(s.resourceCardId).toBeUndefined();
       s = goNext(s, rng);
     }
-    expect(s.sentenceCardIds).toHaveLength(1);
-    expect(SENTENCES.some(c => c.id === s.sentenceCardIds[0])).toBe(true);
+    expect(s.sentences).toHaveLength(1);
+    expect(SENTENCES.some(c => c.id === s.sentences[0].cardId)).toBe(true);
     expect(RESOURCES.some(c => c.id === s.resourceCardId)).toBe(true);
-    const { sentenceCardIds, resourceCardId } = s;
+    const { sentences, resourceCardId } = s;
 
     const back = goBack(s, rng);
     expect(back.step).toBe("adjusting");
     const again = goNext(back, seeded(12345));
-    expect(again.sentenceCardIds).toEqual(sentenceCardIds);
+    expect(again.sentences).toEqual(sentences);
     expect(again.resourceCardId).toBe(resourceCardId);
     expect(again.finalLayout).toEqual(again.table.placed);
   });
@@ -192,42 +199,126 @@ describe("constellation session", () => {
   it("redraw never returns the current sentence or resource", () => {
     let s: ConstellationSession = {
       ...atPlacing().s,
-      sentenceCardIds: [SENTENCES[0].id],
+      sentences: [{ cardId: SENTENCES[0].id }],
       resourceCardId: RESOURCES[0].id,
     };
     const rngs = [() => 0, () => 0.999, ...[1, 2, 3, 4, 5].map(seeded)];
     for (const rng of rngs)
       for (let i = 0; i < 20; i++) {
         const sentence = redrawSentence(s, rng);
-        expect(sentence.sentenceCardIds).toHaveLength(1);
-        expect(sentence.sentenceCardIds[0]).not.toBe(s.sentenceCardIds[0]);
+        expect(sentence.sentences).toHaveLength(1);
+        expect(sentence.sentences[0].cardId).not.toBe(s.sentences[0].cardId);
         const resource = redrawResource(s, rng);
         expect(resource.resourceCardId).not.toBe(s.resourceCardId);
         s = {
           ...s,
-          sentenceCardIds: sentence.sentenceCardIds,
+          sentences: sentence.sentences,
           resourceCardId: resource.resourceCardId,
         };
       }
   });
 
-  it("targets mother by default in lineage, and replaces a target removed from the table", () => {
-    const rng = seeded(8);
-    let s = goNext(placeAll(atPlacing(lineage, 8).s), rng);
-    while (s.step !== "adjusting") s = goNext(s, rng);
-    const mother = idOf(s, "mother");
-    const father = idOf(s, "father");
-    expect(goNext(s, rng).sentenceTargetId).toBe(mother);
-
-    const kept = goNext({ ...s, sentenceTargetId: father }, rng);
-    expect(kept.sentenceTargetId).toBe(father);
-
-    const removed = {
-      ...s,
-      sentenceTargetId: father,
-      table: removeFigure(s.table, father),
+  /** שושלת במסך המשפט. */
+  const atSentence = (seed: number) => {
+    const rng = seeded(seed);
+    let s = goNext(placeAll(atPlacing(lineage, seed).s), rng);
+    while (s.step !== "closing") s = goNext(s, rng);
+    return {
+      s,
+      rng,
+      mother: idOf(s, "mother"),
+      father: idOf(s, "father"),
     };
-    expect(goNext(removed, rng).sentenceTargetId).toBe(mother);
+  };
+
+  it("sentenceFor retargets an unsaid sentence and keeps its card", () => {
+    const { s, rng, mother, father } = atSentence(30);
+    expect(sentenceFor(s, mother, rng)).toBe(s);
+    expect(sentenceFor(s, father, rng).sentences).toEqual([
+      { targetId: father, cardId: s.sentences[0].cardId },
+    ]);
+  });
+
+  it("sentenceFor adds a sentence with an unused card after one was said", () => {
+    const { s, mother, father } = atSentence(31);
+    const said = goNext(s);
+    for (const rng of [() => 0, () => 0.999, seeded(1)]) {
+      const [first, second] = sentenceFor(said, father, rng).sentences;
+      expect(first).toEqual({ ...s.sentences[0], said: true });
+      expect(first.targetId).toBe(mother);
+      expect(second.targetId).toBe(father);
+      expect(second.said).toBeUndefined();
+      expect(second.cardId).not.toBe(first.cardId);
+    }
+  });
+
+  it("sentenceFor brings a figure's sentence back and drops the unsaid one", () => {
+    const { s, rng, mother, father } = atSentence(32);
+    const two = sentenceFor(goNext(s, rng), father, rng);
+    const back = sentenceFor(two, mother, rng);
+    expect(back.sentences).toEqual([{ ...s.sentences[0], said: true }]);
+
+    const both = goNext(two, rng);
+    const swapped = sentenceFor(both, mother, rng);
+    expect(swapped.sentences).toEqual([...both.sentences].reverse());
+  });
+
+  it("redraw and pick clear said and keep the target", () => {
+    const { s, rng, mother } = atSentence(33);
+    const said = goNext(s, rng);
+    expect(saidSentences(said)).toHaveLength(1);
+    for (const changed of [
+      redrawSentence(said, rng),
+      pickSentence(said, SENTENCES[3].id),
+    ]) {
+      expect(changed.sentences).toHaveLength(1);
+      expect(changed.sentences[0].targetId).toBe(mother);
+      expect(changed.sentences[0].said).toBeUndefined();
+      expect(saidSentences(changed)).toEqual([]);
+    }
+  });
+
+  it("stays on the sentence page while figures are left, and moves on after the last", () => {
+    let { s, rng } = atSentence(34);
+    const others = sentenceTargetsLeft(s);
+    expect(others).toHaveLength(6);
+    for (const [i, p] of others.entries()) {
+      s = goNext(sentenceFor(s, p.id, rng), rng);
+      expect(s.page).toBe(i < others.length - 1 ? 0 : 1);
+    }
+    expect(saidSentences(s)).toHaveLength(6);
+    expect(sentenceTargetsLeft(s)).toEqual([]);
+  });
+
+  it("moves on from the sentence page when the sentence was already said", () => {
+    const { s, rng } = atSentence(35);
+    const said = goNext(s, rng);
+    expect(said.page).toBe(0);
+    const next = goNext(said, rng);
+    expect(next.page).toBe(1);
+    expect(next.sentences).toEqual(said.sentences);
+  });
+
+  it("targets mother by default in lineage, and drops the sentence of a removed figure", () => {
+    const { s, rng, mother, father } = atSentence(8);
+    expect(s.sentences[0].targetId).toBe(mother);
+
+    const two = goNext(sentenceFor(goNext(s, rng), father, rng), rng);
+    const back = goBack(two, rng);
+    expect(goNext(back, rng).sentences).toEqual(two.sentences);
+
+    const without = { ...back, table: removeFigure(back.table, father) };
+    expect(goNext(without, rng).sentences).toEqual([two.sentences[0]]);
+
+    const onlyFather = goBack(sentenceFor(s, father, rng), rng);
+    const removed = {
+      ...onlyFather,
+      table: removeFigure(onlyFather.table, father),
+    };
+    const fresh = goNext(removed, rng).sentences;
+    expect(fresh).toHaveLength(1);
+    expect(fresh[0].targetId).toBe(mother);
+    expect(fresh[0].said).toBeUndefined();
   });
 
   it("has no sentence target when only self is on the table", () => {
@@ -239,7 +330,31 @@ describe("constellation session", () => {
       table: moveFigure(added, added.waiting[0].id, { x: 0.5, y: 0.5 }),
     };
     while (s.step !== "closing") s = goNext(s, rng);
-    expect(s.sentenceTargetId).toBeUndefined();
+    expect(s.sentences).toHaveLength(1);
+    expect(s.sentences[0].targetId).toBeUndefined();
+    expect(goNext(s, rng).page).toBe(1);
+  });
+
+  it("upgrades a session stored with one sentence, and leaves a new one alone", () => {
+    const { sentences, ...base } = atSentence(36).s;
+    const old = {
+      ...base,
+      sentenceCardIds: [SENTENCES[1].id],
+      sentenceTargetId: "p1",
+    };
+    const entry = { targetId: "p1", cardId: SENTENCES[1].id };
+    const upgrade = (patch: Partial<ConstellationSession>) =>
+      upgradeSession({ ...old, ...patch } as unknown as ConstellationSession);
+
+    expect(upgrade({}).sentences).toEqual([entry]);
+    expect(upgrade({ page: 1 }).sentences).toEqual([{ ...entry, said: true }]);
+    const saved = upgrade({ step: "saved", page: 0 });
+    expect(saved.sentences).toEqual([{ ...entry, said: true }]);
+    expect(saved).not.toHaveProperty("sentenceCardIds");
+    expect(saved).not.toHaveProperty("sentenceTargetId");
+
+    const current = { ...base, sentences };
+    expect(upgradeSession(current)).toBe(current);
   });
 
   it("changeSpread keeps placed figures and does not duplicate a placed card", () => {

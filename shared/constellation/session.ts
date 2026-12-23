@@ -9,7 +9,12 @@ import { SENTENCES } from "./cards/sentences";
 import { deal } from "./draw";
 import { SPREADS } from "./spreads";
 import { addFigure, startTable, type TableState } from "./table";
-import type { ConstellationSession, Placement, Spread } from "./types";
+import type {
+  ConstellationSession,
+  Placement,
+  SessionSentence,
+  Spread,
+} from "./types";
 
 /** חלקי הסגירה: משפט, משאב, ואיך אני מרגיש עכשיו. */
 export const CLOSING_PAGES = 3;
@@ -38,7 +43,7 @@ export function newSession(
     tableSize: null,
     initialLayout: [],
     finalLayout: [],
-    sentenceCardIds: [],
+    sentences: [],
     notes: "",
     lateNotes: [],
     feeling: { before: null, after: null },
@@ -104,14 +109,119 @@ const otherThan = <T extends { id: string }>(
     rng
   )[0].id;
 
+/** קלף משפט שאינו `current`, ורצוי כזה שאין לו עדיין מקום ב-`others`. */
+function freshSentence(
+  others: readonly SessionSentence[],
+  current: string | undefined,
+  rng: Rng
+) {
+  const used = new Set(others.map(e => e.cardId));
+  const fresh = SENTENCES.filter(c => c.id !== current && !used.has(c.id));
+  return otherThan(fresh.length ? fresh : SENTENCES, current, rng);
+}
+
+/** מחליף את המשפט שעל המסך. משפט חדש עוד לא נאמר. */
+function replaceLast(
+  s: ConstellationSession,
+  cardId: string
+): ConstellationSession {
+  const last = s.sentences.at(-1);
+  const targetId = last ? last.targetId : defaultTarget(s);
+  return {
+    ...s,
+    sentences: [...s.sentences.slice(0, -1), { targetId, cardId }],
+  };
+}
+
 /** משפט אחר, שאינו המשפט שמוצג עכשיו. */
 export const redrawSentence = (
   s: ConstellationSession,
   rng: Rng = secureRng
-): ConstellationSession => ({
-  ...s,
-  sentenceCardIds: [otherThan(SENTENCES, s.sentenceCardIds[0], rng)],
-});
+): ConstellationSession =>
+  replaceLast(
+    s,
+    freshSentence(s.sentences.slice(0, -1), s.sentences.at(-1)?.cardId, rng)
+  );
+
+/** המשתמש בחר משפט מהרשימה. */
+export const pickSentence = (
+  s: ConstellationSession,
+  cardId: string
+): ConstellationSession => replaceLast(s, cardId);
+
+/** המשתמש בחר דמות: המשפט שלה עובר למסך, או שהיא מקבלת משפט. */
+export function sentenceFor(
+  s: ConstellationSession,
+  targetId: string,
+  rng: Rng = secureRng
+): ConstellationSession {
+  const { sentences } = s;
+  const last = sentences.at(-1);
+  const own = sentences.find(e => e.targetId === targetId);
+  if (own) {
+    if (own === last) return s;
+    const said = sentences.filter(e => e !== own && e.said);
+    return { ...s, sentences: [...said, own] };
+  }
+  if (last && !last.said)
+    return {
+      ...s,
+      sentences: [...sentences.slice(0, -1), { ...last, targetId }],
+    };
+  const cardId = freshSentence(sentences, undefined, rng);
+  return { ...s, sentences: [...sentences, { targetId, cardId }] };
+}
+
+export const saidSentences = (s: ConstellationSession) =>
+  s.sentences.filter(e => e.said);
+
+/** הדמויות שעוד לא נאמר להן משפט. */
+export function sentenceTargetsLeft(s: ConstellationSession): Placement[] {
+  const said = new Set(saidSentences(s).map(e => e.targetId));
+  return s.table.placed.filter(p => p.cardId !== SELF && !said.has(p.id));
+}
+
+/** כניסה לסגירה: נשארים המשפטים לדמויות שעדיין על השולחן, ויש לפחות אחד. */
+function keepSentences(
+  s: ConstellationSession,
+  rng: Rng
+): ConstellationSession {
+  const ids = new Set(s.table.placed.map(p => p.id));
+  const sentences = s.sentences.filter(
+    e => e.targetId === undefined || ids.has(e.targetId)
+  );
+  return sentences.length
+    ? { ...s, sentences }
+    : redrawSentence({ ...s, sentences }, rng);
+}
+
+/** "אמרתי": נשארים במסך המשפט כל עוד יש דמות שלא נאמר לה. */
+function saySentence(s: ConstellationSession): ConstellationSession {
+  const last = s.sentences.at(-1);
+  if (!last || last.said) return { ...s, page: 1 };
+  const next: ConstellationSession = {
+    ...s,
+    sentences: [...s.sentences.slice(0, -1), { ...last, said: true }],
+  };
+  return sentenceTargetsLeft(next).length ? next : { ...next, page: 1 };
+}
+
+/** סשן שנשמר במכשיר לפני שהיה משפט לכל דמות. */
+type StoredSession = ConstellationSession & {
+  sentenceCardIds?: string[];
+  sentenceTargetId?: string;
+};
+
+export function upgradeSession(raw: StoredSession): ConstellationSession {
+  if (raw.sentences) return raw;
+  const { sentenceCardIds, sentenceTargetId, ...s } = raw;
+  const cardId = sentenceCardIds?.[0];
+  const said = s.step === "saved" || (s.step === "closing" && s.page > 0);
+  const entry: SessionSentence | undefined = cardId
+    ? { targetId: sentenceTargetId, cardId, ...(said && { said }) }
+    : undefined;
+  return { ...s, sentences: entry ? [entry] : [] };
+}
 
 export const redrawResource = (
   s: ConstellationSession,
@@ -159,21 +269,14 @@ export function goNext(
         ? { ...s, page: s.page + 1 }
         : { ...s, step: "adjusting", page: 0 };
     case "adjusting": {
-      const next: ConstellationSession = {
-        ...s,
-        step: "closing",
-        page: 0,
-        finalLayout: placed,
-        sentenceTargetId: placed.some(p => p.id === s.sentenceTargetId)
-          ? s.sentenceTargetId
-          : defaultTarget(s),
-      };
-      const said = next.sentenceCardIds.length
-        ? next
-        : redrawSentence(next, rng);
-      return said.resourceCardId ? said : redrawResource(said, rng);
+      const next = keepSentences(
+        { ...s, step: "closing", page: 0, finalLayout: placed },
+        rng
+      );
+      return next.resourceCardId ? next : redrawResource(next, rng);
     }
     case "closing":
+      if (s.page === 0) return saySentence(s);
       return s.page < CLOSING_PAGES - 1
         ? { ...s, page: s.page + 1 }
         : { ...s, step: "saved", page: 0 };

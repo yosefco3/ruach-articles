@@ -68,4 +68,20 @@ describe("constellation session store", () => {
     await deleteSession(newer.id);
     expect((await findOpenSession())!.id).toBe(older.id);
   });
+
+  it("opens a session stored before there was a sentence per figure", async () => {
+    const { sentences: _, ...base } = midPlacing();
+    const old = {
+      ...base,
+      updatedAt: 4,
+      sentenceCardIds: ["some-sentence"],
+      sentenceTargetId: "p1",
+    };
+    await saveSession(old as unknown as ConstellationSession);
+    const back = await findOpenSession();
+    expect(back!.sentences).toEqual([
+      { targetId: "p1", cardId: "some-sentence" },
+    ]);
+    expect(back).not.toHaveProperty("sentenceCardIds");
+  });
 });

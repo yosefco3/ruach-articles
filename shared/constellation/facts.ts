@@ -18,6 +18,7 @@ export function factLines(
   const gazeOf = (id: string) =>
     isMe(id) ? "המבט שלך" : `המבט של ${name(id)}`;
   const toward = (id: string) => (isMe(id) ? "אליך" : `אל ${name(id)}`);
+  const ofWhom = (id: string) => (isMe(id) ? "שלך" : `של ${name(id)}`);
   const between = (id: string) => (isMe(id) ? "בינך" : `בין ${name(id)}`);
   const join = (words: string[]) =>
     words.length < 2
@@ -43,6 +44,17 @@ export function factLines(
           fact.to
         );
         break;
+      case "looksToward": {
+        const [a, b] = isMe(fact.to[1]) ? [fact.to[1], fact.to[0]] : fact.to;
+        add(
+          `${gazeOf(fact.from)} פונה לכיוון ${ofWhom(a)} ו${ofWhom(b)}.`,
+          1,
+          fact.from,
+          a,
+          b
+        );
+        break;
+      }
       case "between": {
         const [a, b] = isMe(fact.b) ? [fact.b, fact.a] : [fact.a, fact.b];
         add(
