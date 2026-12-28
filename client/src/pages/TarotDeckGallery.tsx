@@ -227,7 +227,7 @@ export default function TarotDeckGallery() {
             קישור פעיל אל <a href="https://ruachwisdom.org/tarot" style={{ color: "oklch(0.45 0.10 55)", fontWeight: 600 }}>ruachwisdom.org/tarot</a>.
           </p>
           <p style={{ marginTop: 14, fontSize: 13.5, color: "oklch(0.55 0.03 60)" }}>
-            התמונות צוירו על ידי המודלים Claude Fable 5 (עיצוב הסצנות והבימוי) ו־Z-Image Turbo (הציור).
+            התמונות צוירו מחדש לפי ציורי המקור של פמלה קולמן סמית משנת 1909, במודל התמונות Gemini של Google, בבימוי ובריטוש של Claude Fable 5.
           </p>
         </div>
       </div>
