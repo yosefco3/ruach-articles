@@ -1,11 +1,5 @@
 [
   {
-    "timestamp": "2026-08-08T20:53:01",
-    "coverage%": 14,
-    "passed": 317,
-    "failed": 0
-  },
-  {
     "timestamp": "2026-08-08T21:10:10",
     "coverage%": 15,
     "passed": 328,
@@ -297,6 +291,12 @@
     "timestamp": "2026-12-28T15:34:04",
     "coverage%": 28,
     "passed": 970,
+    "failed": 0
+  },
+  {
+    "timestamp": "2026-12-28T16:34:12",
+    "coverage%": 28,
+    "passed": 975,
     "failed": 0
   }
 ]

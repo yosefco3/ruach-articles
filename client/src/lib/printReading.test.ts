@@ -79,7 +79,7 @@ describe("buildTarotPrintHtml — שאלות המשך", () => {
   const followUps = [
     {
       question: "מה הצעד הראשון?",
-      card: { name: "שמונה במטבעות", suitLabel: "מטבעות · אדמה", imageUrl: "/tarot-cards/pents-08.webp" },
+      card: { name: "שמונה מטבעות", suitLabel: "מטבעות · אדמה", imageUrl: "/tarot-cards/pents-08.webp" },
       answerHtml: "<p>תשובה ראשונה על הצעד.</p>",
     },
     {
