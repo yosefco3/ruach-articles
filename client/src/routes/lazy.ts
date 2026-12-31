@@ -27,6 +27,8 @@ export const LazyConstellation = lazy(() => import("../pages/ConstellationIntro"
 export const LazyConstellationTable = lazy(() => import("../pages/ConstellationTable"));
 export const LazyConstellationSession = lazy(() => import("../pages/ConstellationSession"));
 export const LazyConstellationDeck = lazy(() => import("../pages/ConstellationDeck"));
+export const LazyRikma = lazy(() => import("../pages/Rikma"));
+export const LazyRikmaSession = lazy(() => import("../pages/RikmaSession"));
 
 // ── Admin pages (separate chunk) ──────────────────────────
 export const LazyAdminPage = lazy(() => import("../pages/AdminPage"));

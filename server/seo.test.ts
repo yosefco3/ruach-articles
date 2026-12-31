@@ -25,6 +25,7 @@ import { getDerechContent } from "./db";
 import { DEFAULT_DERECH_CONTENT } from "@shared/derech";
 import { SITE_URL_PRODUCTION } from "@shared/const";
 import { CONSTELLATION_VISIBLE } from "@shared/constellation/visibility";
+import { RIKMA_VISIBLE } from "@shared/rikma/visibility";
 
 describe("SEO Meta Injection", () => {
   const baseHtml = `<!doctype html>
@@ -368,6 +369,26 @@ describe("static route SEO — /privacy, /terms, /unsubscribe", () => {
       const { status, html } = await run(path);
       expect(status, path).toBe(404);
       expect(html, path).not.toContain("השדה");
+    }
+  });
+
+  it.runIf(!RIKMA_VISIBLE)("the hidden rikma pages are a real 404", async () => {
+    for (const path of ["/rikma", "/rikma/session"]) {
+      const { status, html } = await run(path);
+      expect(status, path).toBe(404);
+      expect(html, path).not.toContain("ריקמת הרוח");
+    }
+  });
+
+  it.runIf(RIKMA_VISIBLE)("the rikma pages are noindex but not a 404", async () => {
+    for (const [path, title] of [
+      ["/rikma", "ריקמת הרוח | דרך הרוח"],
+      ["/rikma/session", "סשן | ריקמת הרוח"],
+    ]) {
+      const { status, html } = await run(path);
+      expect(status, path).not.toBe(404);
+      expect(html).toContain('<meta name="robots" content="noindex" />');
+      expect(html).toContain(title);
     }
   });
 

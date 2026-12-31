@@ -1,0 +1,463 @@
+/* "ריקמת הרוח": תוספות על בסיס constellation.css. צבעים ומשתנים מאותו קובץ. */
+
+/* עמוד הבית */
+.rkm-home {
+  min-height: calc(100svh - 4rem - 1px);
+  max-width: 620px;
+  margin: auto;
+  padding: 28px 18px 48px;
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.rkm-home h1 {
+  font-size: 31px;
+  color: var(--gold);
+}
+.rkm-home .rkm-sub {
+  color: var(--soft);
+  font-size: 18px;
+  margin-top: -10px;
+}
+.rkm-home ul.rkm-points {
+  display: grid;
+  gap: 8px;
+  padding-inline-start: 20px;
+  list-style: disc;
+}
+.rkm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+.rkm-confirm {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.rkm-confirm > div {
+  display: flex;
+  gap: 8px;
+}
+
+/* שלב הכוונה */
+.rkm-openings {
+  display: grid;
+  gap: 8px;
+}
+.rkm-openings label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.rkm-openings input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--gold);
+}
+.cst .rkm-subhead {
+  font-size: 20px;
+  margin: 6px 0 0;
+  color: var(--gold);
+}
+.cst ul.rkm-rules {
+  display: grid;
+  gap: 6px;
+  padding-inline-start: 20px;
+  list-style: disc;
+  color: var(--soft);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.rkm-figures {
+  display: grid;
+  gap: 10px;
+  margin-top: 6px;
+}
+.rkm-add {
+  display: grid;
+  gap: 10px;
+}
+.rkm-add input {
+  min-height: 46px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 17px;
+  color: var(--ink);
+  background: var(--felt);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.rkm-add input::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+.rkm-add .cst-go {
+  justify-self: start;
+}
+.cst ul.rkm-figure-list {
+  display: grid;
+  gap: 6px;
+}
+.rkm-figure-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 4px 2px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.rkm-figure-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rkm-figure-kind {
+  color: var(--soft);
+  font-size: 16px;
+}
+.rkm-figure-list .cst-icon {
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  color: var(--soft);
+}
+.rkm-figure-list .cst-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* השורה של "הצבה בתוך..." */
+.rkm-inside {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: 16px;
+  color: var(--gold);
+}
+.rkm-inside .cst-quiet {
+  color: var(--soft);
+}
+
+/* הדמויות על השולחן: צורה לפי סוג, בלי תמונה */
+.cst .cst-figure[data-kind="person"] {
+  background: var(--soft);
+  border-radius: 50%;
+}
+.cst .cst-figure[data-kind="group"] {
+  background: var(--panel);
+  border: 2px solid var(--gold);
+  box-shadow:
+    inset 0 0 0 3px var(--felt),
+    inset 0 0 0 5px var(--gold);
+}
+.cst .cst-figure[data-kind="abstract"]::before {
+  content: "";
+  position: absolute;
+  inset: 13%;
+  z-index: 0;
+  background: var(--gold);
+  border-radius: 3px;
+  transform: rotate(45deg);
+}
+.cst .cst-figure[data-kind="abstract"] > * {
+  z-index: 1;
+}
+.cst .cst-figure[data-kind][data-waiting] {
+  opacity: 0.8;
+}
+.cst .cst-figure[data-kind="group"][data-waiting] {
+  border-style: dashed;
+}
+
+/* שכבת הקלפים על השולחן */
+.rkm-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.rkm-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.rkm-line {
+  stroke: var(--gold);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+  opacity: 0.7;
+}
+.rkm-arrow-head {
+  fill: var(--gold);
+}
+.cst .rkm-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  z-index: 2;
+  pointer-events: auto;
+  touch-action: none;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--panel);
+  transition: transform 320ms var(--ease);
+}
+.rkm-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.rkm-card-seq {
+  position: absolute;
+  top: 2px;
+  inset-inline-start: 2px;
+  min-width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-style: normal;
+  line-height: 1;
+  border-radius: 50%;
+  background: var(--gold);
+  color: oklch(0.2 0.03 60);
+}
+
+/* פעולות על הדמות שנבחרה */
+.rkm-actions-panel {
+  flex: none;
+  display: grid;
+  gap: 10px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+  user-select: text;
+  -webkit-user-select: text;
+}
+.cst-guide .rkm-actions-panel {
+  padding: 12px 0 0;
+  background: none;
+}
+.rkm-actions-panel .cst-kicker {
+  font-weight: 500;
+}
+.rkm-action {
+  display: grid;
+  gap: 4px;
+}
+.rkm-action .cst-note {
+  font-size: 14px;
+  line-height: 1.4;
+}
+.cst .rkm-action-button {
+  justify-content: flex-start;
+  width: 100%;
+  padding: 8px 12px;
+  text-align: start;
+  font-size: 16px;
+  line-height: 1.3;
+  border: 1px solid var(--line);
+}
+.cst .rkm-action-button:not(:disabled) {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+/* מה רואים על השולחן, בטלפון */
+.rkm-facts-panel {
+  flex: none;
+  max-height: 24vh;
+  overflow: auto;
+  padding: 8px 14px;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.rkm-facts-panel h3 {
+  color: var(--gold);
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+
+/* חלון הקלף */
+.rkm-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.cst .rkm-pair button {
+  display: grid;
+  gap: 4px;
+  min-height: 0;
+  padding: 0;
+  font-size: 14px;
+  color: var(--soft);
+  text-align: center;
+}
+.rkm-pair img {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+.rkm-pair button[aria-pressed="true"] {
+  color: var(--gold);
+}
+.rkm-pair button[aria-pressed="true"] img {
+  outline: 2px solid var(--gold);
+}
+.rkm-pair .rkm-pair-line {
+  grid-column: 1 / -1;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.cst-sheet .rkm-interpretation {
+  margin-top: 10px;
+}
+.rkm-interpretation {
+  display: grid;
+  gap: 10px;
+  font-size: 16.5px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.rkm-interpretation :is(h1, h2, h3, h4) {
+  font-size: 19px;
+  color: var(--ink);
+}
+.cst .rkm-interpretation :is(ul, ol) {
+  display: grid;
+  gap: 6px;
+  padding-inline-start: 20px;
+}
+.cst .rkm-interpretation ul {
+  list-style: disc;
+}
+.cst .rkm-interpretation ol {
+  list-style: decimal;
+}
+
+/* שלב הסגירה */
+.rkm-dont {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.rkm-dont .rkm-subhead {
+  margin: 0;
+  font-size: 18px;
+}
+.rkm-sentence {
+  display: grid;
+  gap: 6px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.rkm-sentence label {
+  font-size: 17px;
+}
+.rkm-suggest summary {
+  color: var(--gold);
+  cursor: pointer;
+}
+.rkm-suggest .cst-chips {
+  margin-top: 6px;
+}
+
+/* שלב השמירה */
+.rkm-summary {
+  display: grid;
+  gap: 6px;
+}
+.rkm-summary .rkm-subhead {
+  margin: 0;
+}
+.cst ul.rkm-saved-cards {
+  display: grid;
+  gap: 10px;
+}
+.rkm-saved-cards li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.rkm-saved-cards img {
+  flex: none;
+  width: 56px;
+  height: auto;
+  border-radius: 4px;
+}
+.rkm-saved-cards h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.rkm-saved-cards .rkm-card-seq {
+  position: static;
+}
+.rkm-saved-cards p {
+  font-size: 15px;
+}
+.cst ul.rkm-saved-sentences {
+  display: grid;
+  gap: 8px;
+}
+.rkm-saved-sentences strong {
+  font-weight: 500;
+  color: var(--gold);
+}
+.rkm-saved-notes {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* בטלפון: שורה קבועה מתחת לשולחן, כדי שהשולחן לא ישנה גודל כשבוחרים דמות */
+.rkm-actions-bar {
+  min-height: 60px;
+  padding: 8px 16px;
+  display: grid;
+  align-items: center;
+  border-top: 1px solid var(--line);
+}
+.rkm-actions-bar .rkm-action-button {
+  width: 100%;
+}
+/* דמות בלי תמונה: טבעת בחירה על הכפתור עצמו */
+.cst .cst-figure[data-kind][aria-pressed="true"] {
+  outline: 2px solid var(--gold);
+  outline-offset: 5px;
+  border-radius: 50%;
+}
+
+/* כשדמות נבחרת, הקלפים שלה זזים הצידה כדי שטבעת הכיוונים תהיה פנויה */
+.cst .rkm-card[data-aside] {
+  opacity: 0.28;
+  pointer-events: none;
+}

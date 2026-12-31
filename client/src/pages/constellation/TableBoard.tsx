@@ -6,6 +6,7 @@ import {
   type CSSProperties,
   type KeyboardEvent,
   type PointerEvent,
+  type ReactNode,
 } from "react";
 import {
   GAZE_STEP,
@@ -61,6 +62,8 @@ export function TableBoard({
   guide,
   guideLead,
   onSize,
+  figureView,
+  overlay,
 }: {
   table: TableState;
   update: (change: (table: TableState) => TableState) => void;
@@ -69,6 +72,13 @@ export function TableBoard({
   guide: string;
   guideLead?: string; // שורה מודגשת מעל ההנחיה
   onSize?: (size: Size) => void;
+  figureView?: (figure: WaitingFigure) => { name: string; kind: string };
+  overlay?: (ctx: {
+    size: Size;
+    token: number;
+    centerOf: (id: string) => Point | undefined;
+    draggingId: string | null;
+  }) => ReactNode;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<Size | null>(null);
@@ -327,6 +337,7 @@ export function TableBoard({
           {guide}
         </p>
       </div>
+      {size && overlay?.({ size, token, centerOf, draggingId })}
       {dots.map(({ deg, at }) => (
         <i
           key={deg}
@@ -350,6 +361,7 @@ export function TableBoard({
               onSelect(figure.id === selectedId ? null : figure.id)
             }
             onKeyDown={e => onKeyDown(e, figure, rotation)}
+            figureView={figureView}
           />
         ))}
       <p id="cst-board-keys" className="sr-only">
@@ -357,7 +369,7 @@ export function TableBoard({
       </p>
       <p className="sr-only" role="status">
         {selected &&
-          `${figureName(selected)}, החץ ${gazeWords(selected.rotation)}`}
+          `${figureView ? figureView(selected).name : figureName(selected)}, החץ ${gazeWords(selected.rotation)}`}
       </p>
     </div>
   );
@@ -372,6 +384,7 @@ function FigureToken({
   dragging,
   onToggle,
   onKeyDown,
+  figureView,
 }: {
   figure: WaitingFigure;
   rotation: number | null;
@@ -381,18 +394,21 @@ function FigureToken({
   dragging: boolean;
   onToggle: () => void;
   onKeyDown: (e: KeyboardEvent) => void;
+  figureView?: (figure: WaitingFigure) => { name: string; kind: string };
 }) {
   const card = getCard(figure.cardId);
   // זווית רציפה: מ-315 ל-0 החץ ממשיך קדימה ולא מסתובב אחורה
   const shown = useRef(rotation ?? 0);
   shown.current = shortestTurn(shown.current, rotation ?? 0);
-  const name = figureName(figure);
+  const view = figureView?.(figure);
+  const name = view ? view.name : figureName(figure);
 
   return (
     <button
       type="button"
       className="cst-figure"
       data-figure={figure.id}
+      data-kind={view?.kind}
       data-waiting={rotation === null || undefined}
       data-dragging={dragging || undefined}
       aria-pressed={selected}
@@ -410,7 +426,7 @@ function FigureToken({
       onKeyDown={onKeyDown}
     >
       <b style={{ transform: `rotate(${shown.current}deg)` }} />
-      {card?.image && card.focus && (
+      {!view && card?.image && card.focus && (
         <i
           style={{
             backgroundImage: `url(${card.image})`,

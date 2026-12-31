@@ -2,6 +2,7 @@ import { Link } from "wouter";
 import { ShieldCheck } from "lucide-react";
 import { AUTHOR_NAME } from "@shared/const";
 import { CONSTELLATION_VISIBLE } from "@shared/constellation/visibility";
+import { RIKMA_VISIBLE } from "@shared/rikma/visibility";
 import { ContactLine, LegalH2, LegalList, LegalPage, legalLinkClass } from "@/components/LegalPage";
 
 /**
@@ -108,6 +109,12 @@ export default function Privacy() {
           הכוונה וההערות שכתבתם, השמות שנתתם לדמויות, מקומן על השולחן, הקלפים שנשלפו, סימון
           התחושה והפירוש אם קיבלתם אותו. הוא נשאר במכשיר עד שתמחקו את נתוני האתר בדפדפן. כל מי שמשתמש באותו דפדפן יכול
           לראות את הסשן האחרון.
+        </li>
+        )}
+        {RIKMA_VISIBLE && (
+        <li>
+          הכלי &quot;ריקמת הרוח&quot; שומר את הסשן (השאלה, שמות הדמויות, הקלפים והמשפטים)
+          במכשיר שלך בלבד, ב-IndexedDB. שום דבר מהסשן לא נשלח לשרת.
         </li>
         )}
       </LegalList>
