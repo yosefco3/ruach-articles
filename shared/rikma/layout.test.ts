@@ -50,7 +50,7 @@ describe("rikma card layout", () => {
     const second = viewCardPoint(from, to, TOKEN, 1, BOARD);
     expect(second).not.toEqual(p);
     expect(second.y).toBeCloseTo(p.y);
-    expect(p.x - second.x).toBeCloseTo(w * 1.08);
+    expect(second.x - p.x).toBeCloseTo(w * 1.08); // מתרחק ממי שמסתכל
     // on the line towards the viewer, never past the middle
     expect(p.x).toBeLessThanOrEqual(from.x + d / 2);
   });

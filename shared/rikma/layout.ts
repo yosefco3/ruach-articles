@@ -10,9 +10,9 @@ import {
   type Size,
 } from "../constellation/table";
 
-/** קלף ב מונח לצד קלף א, משמאלו (סדר הקריאה בעברית), בלי לכסות אותו. */
-function beside(point: Point, w: number, index: number): Point {
-  return { x: point.x - index * w * 1.08, y: point.y };
+/** קלף ב מונח לצד קלף א בלי לכסות אותו, בצד שמתרחק מהדמות (`side`: 1 ימינה, -1 שמאלה). */
+function beside(point: Point, w: number, index: number, side: number): Point {
+  return { x: point.x + side * index * w * 1.08, y: point.y };
 }
 
 export function cardBox(token: number): { w: number; h: number } {
@@ -51,7 +51,8 @@ export function viewCardPoint(
   const base = pointAt(from, angle, along);
   // מימין לכיוון המבט: הכיוון ההפוך נופל בצד השני של הקו
   const p = pointAt(base, angle + 90, w * 0.7);
-  return keepInside(beside(p, w, index), size, h / 2);
+  // קלף ב מתרחק ממי שמסתכל, כדי לא לכסות אותו ואת שמו
+  return keepInside(beside(p, w, index, p.x >= from.x ? 1 : -1), size, h / 2);
 }
 
 export function viewLine(
