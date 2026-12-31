@@ -1,5 +1,6 @@
 import { Route } from "wouter";
 import { CONSTELLATION_VISIBLE } from "@shared/constellation/visibility";
+import { RIKMA_VISIBLE } from "@shared/rikma/visibility";
 import {
   LazyAbout,
   LazyAccessibility,
@@ -24,6 +25,8 @@ import {
   LazyTarotDeck,
   LazyTarotGuide,
   LazyPrivacy,
+  LazyRikma,
+  LazyRikmaSession,
   LazyTerms,
   LazyUnsubscribe,
   LazyUserProfile,
@@ -35,6 +38,12 @@ const constellationRoutes = [
   <Route key="constellation-deck" path="/constellation/cards" component={LazyConstellationDeck} />,
   <Route key="constellation-session" path="/constellation/session" component={LazyConstellationSession} />,
   <Route key="constellation-table" path="/constellation/table" component={LazyConstellationTable} />,
+];
+
+/** "ריקמת הרוח": מוסתר כולו כש-RIKMA_VISIBLE כבוי (shared/rikma/visibility.ts). */
+const rikmaRoutes = [
+  <Route key="rikma" path="/rikma" component={LazyRikma} />,
+  <Route key="rikma-session" path="/rikma/session" component={LazyRikmaSession} />,
 ];
 
 /**
@@ -65,4 +74,5 @@ export const publicRoutes = [
   <Route key="tarot-card" path="/tarot/card/:slug" component={LazyTarotCard} />,
   <Route key="tarot-guide" path="/tarot/guide" component={LazyTarotGuide} />,
   ...(CONSTELLATION_VISIBLE ? constellationRoutes : []),
+  ...(RIKMA_VISIBLE ? rikmaRoutes : []),
 ];

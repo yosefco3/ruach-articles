@@ -10,6 +10,7 @@ import { isRetiredArticle, RETIRED_ARTICLE_TARGET } from "@shared/retiredArticle
 import { siteLd, articleLd, bookLd, personLd, eventLd, breadcrumbLd, faqPageLd, jsonLdToScript, type FaqItem } from "./jsonld";
 import { DEFAULT_DERECH_CONTENT, type DerechContent } from "@shared/derech";
 import { CONSTELLATION_VISIBLE } from "@shared/constellation/visibility";
+import { RIKMA_VISIBLE } from "@shared/rikma/visibility";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -345,6 +346,12 @@ const CONSTELLATION_ROUTE_SEO: Record<string, SeoData> = {
   ),
 };
 
+/** "ריקמת הרוח": לא מקושר ולא מאונדקס בשלב הזה, ולכן גם לא ב-sitemap. */
+const RIKMA_ROUTE_SEO: Record<string, SeoData> = {
+  "/rikma": constellationSeo("/rikma", "ריקמת הרוח | דרך הרוח"),
+  "/rikma/session": constellationSeo("/rikma/session", "סשן | ריקמת הרוח"),
+};
+
 const STATIC_ROUTE_SEO: Record<string, SeoData> = {
   "/books": BOOKS_SEO,
   "/teachers": TEACHERS_SEO,
@@ -358,6 +365,7 @@ const STATIC_ROUTE_SEO: Record<string, SeoData> = {
   "/terms": TERMS_SEO,
   "/unsubscribe": UNSUBSCRIBE_SEO,
   ...(CONSTELLATION_VISIBLE ? CONSTELLATION_ROUTE_SEO : {}),
+  ...(RIKMA_VISIBLE ? RIKMA_ROUTE_SEO : {}),
 };
 
 // ─── /derech FAQPage (GEO) ──────────────────────────────────────────────────
@@ -501,6 +509,8 @@ const STATIC_PUBLIC_PATHS = new Set([
   "/tarot/guide",
   // "השדה" מוסתר (CONSTELLATION_VISIBLE): בלי הנתיבים האלה כאן התשובה היא 404 אמיתי
   ...(CONSTELLATION_VISIBLE ? Object.keys(CONSTELLATION_ROUTE_SEO) : []),
+  // "ריקמת הרוח" מוסתרת (RIKMA_VISIBLE): בלי הנתיבים האלה כאן התשובה היא 404 אמיתי
+  ...(RIKMA_VISIBLE ? Object.keys(RIKMA_ROUTE_SEO) : []),
 ]);
 
 function isProfilePath(pathname: string): boolean {
