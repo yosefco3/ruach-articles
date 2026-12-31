@@ -10,8 +10,9 @@ export function rikmaVisibleIn(env: {
   if (env.viteMode === "test" || env.nodeEnv === "test") return false;
   return env.viteDev === true || env.nodeEnv === "development";
 }
-const viteEnv = (import.meta as unknown as { env?: { DEV?: boolean; MODE?: string } })
-  .env;
+const viteEnv = (
+  import.meta as unknown as { env?: { DEV?: boolean; MODE?: string } }
+).env;
 export const RIKMA_VISIBLE = rikmaVisibleIn({
   viteDev: viteEnv?.DEV,
   viteMode: viteEnv?.MODE,

@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { angleBetween, pointAt } from "../constellation/table";
-import {
-  cardBox,
-  figureCardPoint,
-  viewCardPoint,
-  viewLine,
-} from "./layout";
+import { cardBox, figureCardPoint, viewCardPoint, viewLine } from "./layout";
 
 const BOARD = { width: 900, height: 700 };
 const TOKEN = 56;
@@ -22,26 +17,23 @@ describe("rikma card layout", () => {
     expect(cardBox(96)).toEqual({ w: 58, h: 87 });
   });
 
-  it("places the figure card behind the figure's back", () => {
-    const center = { x: 450, y: 350 };
-    const p = figureCardPoint(center, 0, TOKEN, 0, BOARD);
-    // rotation 0 = looking up, so behind is down
-    expect(p.y).toBeGreaterThan(center.y);
-    expect(p.x).toBeCloseTo(center.x);
-    expect(p.y).toBeCloseTo(center.y + TOKEN * 1.05);
-    const p90 = figureCardPoint(center, 90, TOKEN, 0, BOARD);
-    // looking right, behind is left
-    expect(p90.x).toBeLessThan(center.x);
-    expect(p90.y).toBeCloseTo(center.y);
+  it("puts the figure card beside the figure, on the side of the table edge", () => {
+    const { w } = cardBox(TOKEN);
+    const right = { x: BOARD.width * 0.7, y: 300 };
+    const left = { x: BOARD.width * 0.3, y: 300 };
+    const pr = figureCardPoint(right, TOKEN, 0, BOARD);
+    const pl = figureCardPoint(left, TOKEN, 0, BOARD);
+    expect(pr.y).toBeCloseTo(right.y);
+    expect(pr.x - right.x).toBeCloseTo(TOKEN / 2 + w / 2 + 6);
+    expect(left.x - pl.x).toBeCloseTo(TOKEN / 2 + w / 2 + 6);
   });
 
-  it("shifts the second figure card sideways", () => {
-    const center = { x: 450, y: 350 };
-    const first = figureCardPoint(center, 0, TOKEN, 0, BOARD);
-    const second = figureCardPoint(center, 0, TOKEN, 1, BOARD);
+  it("lays the second figure card beyond the first, without covering it", () => {
     const { w } = cardBox(TOKEN);
-    expect(second).not.toEqual(first);
-    expect(Math.abs(second.x - first.x)).toBeCloseTo(w * 0.8);
+    const center = { x: BOARD.width * 0.7, y: 300 };
+    const first = figureCardPoint(center, TOKEN, 0, BOARD);
+    const second = figureCardPoint(center, TOKEN, 1, BOARD);
+    expect(second.x - first.x).toBeCloseTo(w * 1.08);
     expect(second.y).toBeCloseTo(first.y);
   });
 
@@ -50,14 +42,15 @@ describe("rikma card layout", () => {
     const to = { x: 700, y: 350 };
     const p = viewCardPoint(from, to, TOKEN, 0, BOARD);
     const d = Math.hypot(to.x - from.x, to.y - from.y);
-    const along = Math.min(Math.max(TOKEN * 0.95, 0.34 * d), d / 2);
+    const along = Math.min(TOKEN * 1.3, d / 2);
     expect(p.x).toBeCloseTo(from.x + along);
     expect(p.y).not.toBeCloseTo(from.y);
     const { w } = cardBox(TOKEN);
-    expect(Math.abs(p.y - from.y)).toBeCloseTo(w * 0.65);
+    expect(Math.abs(p.y - from.y)).toBeCloseTo(w * 0.7);
     const second = viewCardPoint(from, to, TOKEN, 1, BOARD);
     expect(second).not.toEqual(p);
-    expect(Math.abs(second.y - from.y)).toBeCloseTo(w * 0.65 + w * 0.85);
+    expect(second.y).toBeCloseTo(p.y);
+    expect(p.x - second.x).toBeCloseTo(w * 1.08);
     // on the line towards the viewer, never past the middle
     expect(p.x).toBeLessThanOrEqual(from.x + d / 2);
   });
@@ -89,7 +82,7 @@ describe("rikma card layout", () => {
     for (const c of corners) {
       for (const index of [0, 1]) {
         for (const rotation of [0, 45, 90, 180, 270]) {
-          const p = figureCardPoint(c, rotation, 56, index, size);
+          const p = figureCardPoint(c, 56, index, size);
           expect(p.x).toBeGreaterThanOrEqual(pad);
           expect(p.x).toBeLessThanOrEqual(size.width - pad);
           expect(p.y).toBeGreaterThanOrEqual(pad);
@@ -117,12 +110,8 @@ describe("rikma card layout", () => {
     const p1 = { x: 220, y: 280 };
     const p2 = { x: 610, y: 470 };
     const line = viewLine(p1, p2, TOKEN);
-    expect(
-      Math.hypot(line.a.x - p1.x, line.a.y - p1.y)
-    ).toBeCloseTo(r);
-    expect(
-      Math.hypot(line.b.x - p2.x, line.b.y - p2.y)
-    ).toBeCloseTo(r);
+    expect(Math.hypot(line.a.x - p1.x, line.a.y - p1.y)).toBeCloseTo(r);
+    expect(Math.hypot(line.b.x - p2.x, line.b.y - p2.y)).toBeCloseTo(r);
     expect(angleBetween(p1, line.a)).toBeCloseTo(angleBetween(p1, p2));
     expect(pointAt(p1, angleBetween(p1, p2), r).x).toBeCloseTo(line.a.x);
   });

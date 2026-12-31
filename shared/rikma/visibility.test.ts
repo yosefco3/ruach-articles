@@ -3,10 +3,12 @@ import { RIKMA_PATHS, RIKMA_VISIBLE, rikmaVisibleIn } from "./visibility";
 
 describe("rikma visibility", () => {
   it("is hidden in production", () => {
-    expect(rikmaVisibleIn({ viteMode: "production", nodeEnv: "production" })).toBe(
+    expect(
+      rikmaVisibleIn({ viteMode: "production", nodeEnv: "production" })
+    ).toBe(false);
+    expect(rikmaVisibleIn({ viteDev: false, nodeEnv: "production" })).toBe(
       false
     );
-    expect(rikmaVisibleIn({ viteDev: false, nodeEnv: "production" })).toBe(false);
   });
 
   it("is hidden in tests, even when viteDev is true", () => {
@@ -16,7 +18,9 @@ describe("rikma visibility", () => {
   });
 
   it("is visible in development", () => {
-    expect(rikmaVisibleIn({ viteDev: true, viteMode: "development" })).toBe(true);
+    expect(rikmaVisibleIn({ viteDev: true, viteMode: "development" })).toBe(
+      true
+    );
     expect(rikmaVisibleIn({ nodeEnv: "development" })).toBe(true);
   });
 

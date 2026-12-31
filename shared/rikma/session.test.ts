@@ -21,11 +21,7 @@ import {
   spotsOf,
   updateRikmaTable,
 } from "./session";
-import {
-  RIKMA_NAME_MAX,
-  RIKMA_SENTENCE_MAX,
-  type RikmaSession,
-} from "./types";
+import { RIKMA_NAME_MAX, RIKMA_SENTENCE_MAX, type RikmaSession } from "./types";
 
 const NOW = 1000;
 
@@ -189,7 +185,12 @@ describe("rikma session", () => {
     );
     expect(changed.table.placed[0]).toMatchObject({ x: 0.5, y: 0.5 });
     expect(changed.updatedAt).toBe(NOW + 5);
-    for (const step of ["intention", "observing", "closing", "saved"] as const) {
+    for (const step of [
+      "intention",
+      "observing",
+      "closing",
+      "saved",
+    ] as const) {
       const locked = { ...s, step };
       expect(updateRikmaTable(locked, t => t, NOW)).toBe(locked);
     }

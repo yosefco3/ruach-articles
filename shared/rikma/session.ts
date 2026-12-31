@@ -104,7 +104,10 @@ export function renameRikmaFigure(
   };
 }
 
-export function figureById(s: RikmaSession, id: string): RikmaFigure | undefined {
+export function figureById(
+  s: RikmaSession,
+  id: string
+): RikmaFigure | undefined {
   return s.figures.find(f => f.id === id);
 }
 
@@ -264,7 +267,10 @@ export function setTableSize(
 ): RikmaSession {
   if (
     size === s.tableSize ||
-    (size && s.tableSize && size.width === s.tableSize.width && size.height === s.tableSize.height)
+    (size &&
+      s.tableSize &&
+      size.width === s.tableSize.width &&
+      size.height === s.tableSize.height)
   )
     return s;
   return { ...s, updatedAt: now, tableSize: size };
@@ -290,7 +296,9 @@ export function setSentence(
     ...s,
     updatedAt: now,
     sentences: exists
-      ? s.sentences.map(x => (x.figureId === figureId ? { ...x, text: cut } : x))
+      ? s.sentences.map(x =>
+          x.figureId === figureId ? { ...x, text: cut } : x
+        )
       : [...s.sentences, { figureId, text: cut }],
   };
 }

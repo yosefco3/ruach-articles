@@ -105,7 +105,10 @@ export function drawCard(
 export function viewPairs(
   s: RikmaSession
 ): { from: string; to: string; cards: RikmaCard[] }[] {
-  const pairs = new Map<string, { from: string; to: string; cards: RikmaCard[] }>();
+  const pairs = new Map<
+    string,
+    { from: string; to: string; cards: RikmaCard[] }
+  >();
   for (const c of s.cards) {
     if (c.kind !== "view" || c.to === undefined) continue;
     const key = cardKey(c.kind, c.from, c.to);

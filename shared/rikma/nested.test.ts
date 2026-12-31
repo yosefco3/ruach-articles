@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { moveFigure, turnFigure } from "../constellation/table";
 import { drawCard, usedIds } from "./cards";
-import {
-  canOpenInside,
-  openInside,
-  restartFromScratch,
-} from "./nested";
+import { canOpenInside, openInside, restartFromScratch } from "./nested";
 import {
   addRikmaFigure,
   goNext,
@@ -68,11 +64,7 @@ describe("rikma nested: canOpenInside", () => {
     expect(canOpenInside(s, group)).toBe(false);
     // a card on the key in the other direction does not make two
     // (use a fresh key: idea -> group)
-    const twoOnOther = drawTwice(
-      { ...s, cards: [] },
-      idea,
-      group
-    );
+    const twoOnOther = drawTwice({ ...s, cards: [] }, idea, group);
     expect(canOpenInside(twoOnOther, group)).toBe(true);
     const twoCards = drawTwice(s, group, person);
     expect(canOpenInside(twoCards, group)).toBe(true);
@@ -87,7 +79,14 @@ describe("rikma nested: canOpenInside", () => {
     s = drawCard(s, "view", person, s.figures[0].id, NOW + 2, rng(2));
     expect(canOpenInside(s, person)).toBe(false);
     // two figure cards on the group itself still do not allow a view pair
-    let g = drawCard(setup(), "figure", s.figures[0].id, undefined, NOW, rng(1));
+    let g = drawCard(
+      setup(),
+      "figure",
+      s.figures[0].id,
+      undefined,
+      NOW,
+      rng(1)
+    );
     g = updateRikmaTable(g, t => turnFigure(t, s.figures[0].id, 45), NOW + 1);
     g = drawCard(g, "figure", s.figures[0].id, undefined, NOW + 2, rng(2));
     expect(canOpenInside(g, s.figures[0].id)).toBe(false);
@@ -97,9 +96,7 @@ describe("rikma nested: canOpenInside", () => {
     const s = setup();
     const group = s.figures[0].id;
     const two = drawTwice(s, group, s.figures[1].id);
-    expect(
-      canOpenInside({ ...two, parentId: "parent-x" }, group)
-    ).toBe(false);
+    expect(canOpenInside({ ...two, parentId: "parent-x" }, group)).toBe(false);
     expect(canOpenInside({ ...two, childId: "child-x" }, group)).toBe(false);
   });
 });
@@ -115,7 +112,12 @@ describe("rikma nested: openInside", () => {
       moves: parent.moves,
       figures: parent.figures,
     });
-    const opened = openInside({ ...parent, usedCardIds: ["parent-only-card"] }, group, "child-1", 5000);
+    const opened = openInside(
+      { ...parent, usedCardIds: ["parent-only-card"] },
+      group,
+      "child-1",
+      5000
+    );
     expect(opened).not.toBeNull();
     if (!opened) return;
     const { parent: nextParent, child } = opened;
@@ -163,7 +165,12 @@ describe("rikma nested: restartFromScratch", () => {
     s = setSentence(s, person, "משפט", NOW + 4);
     s = setNotes(s, "הערות", NOW + 5);
     const restarted = restartFromScratch(
-      { ...s, parentId: "p", insideOf: { figureId: "f", name: "x" }, childId: "c" },
+      {
+        ...s,
+        parentId: "p",
+        insideOf: { figureId: "f", name: "x" },
+        childId: "c",
+      },
       "new-id",
       9000
     );
@@ -173,9 +180,9 @@ describe("rikma nested: restartFromScratch", () => {
     expect(restarted.step).toBe("intention");
     expect(restarted.opening).toBe("explore");
     expect(restarted.intention).toBe("לחקור את הקבוצה");
-    expect(restarted.figures.map(f => ({ name: f.name, kind: f.kind }))).toEqual(
-      s.figures.map(f => ({ name: f.name, kind: f.kind }))
-    );
+    expect(
+      restarted.figures.map(f => ({ name: f.name, kind: f.kind }))
+    ).toEqual(s.figures.map(f => ({ name: f.name, kind: f.kind })));
     expect(restarted.table.placed).toEqual([]);
     expect(restarted.table.waiting).toHaveLength(3);
     expect(restarted.table.waiting.map(f => f.label)).toEqual(

@@ -1,6 +1,6 @@
 /**
  * מיקומי הקלפים על השולחן (פיקסלים בתוך הלוח), לפי טוקן הדמות וגודל השולחן.
- * קלף דמות מאחורי הגב שלה; קלף מבט על הקו בין הצופה לנמבט, לצד כיוון התנועה.
+ * קלף דמות לצד הדמות; קלף מבט על הקו בין הצופה לנמבט, לצד כיוון התנועה.
  */
 import {
   angleBetween,
@@ -10,23 +10,30 @@ import {
   type Size,
 } from "../constellation/table";
 
+/** קלף ב מונח לצד קלף א, משמאלו (סדר הקריאה בעברית), בלי לכסות אותו. */
+function beside(point: Point, w: number, index: number): Point {
+  return { x: point.x - index * w * 1.08, y: point.y };
+}
+
 export function cardBox(token: number): { w: number; h: number } {
   const w = Math.round(token * 0.6);
   return { w, h: Math.round(w * 1.5) };
 }
 
+/**
+ * קלף דמות מונח לצד הדמות, בצד שפונה אל שפת השולחן: המבט, השם שמתחת לדמות ואמצע השולחן נשארים פנויים.
+ * קלף ב מונח מעבר לקלף א, רחוק יותר מהדמות.
+ */
 export function figureCardPoint(
   center: Point,
-  rotation: number,
   token: number,
   index: number,
   size: Size
 ): Point {
   const { w, h } = cardBox(token);
-  const base = pointAt(center, rotation + 180, token * 1.05);
-  // הקלף השני זז הצידה, בניצב למבט
-  const p = pointAt(base, rotation + 90, w * 0.8 * index);
-  return keepInside(p, size, h / 2);
+  const side = center.x >= size.width / 2 ? 1 : -1;
+  const x = center.x + side * (token / 2 + w / 2 + 6 + index * w * 1.08);
+  return keepInside({ x, y: center.y }, size, h / 2);
 }
 
 export function viewCardPoint(
@@ -38,12 +45,13 @@ export function viewCardPoint(
 ): Point {
   const { w, h } = cardBox(token);
   const d = Math.hypot(to.x - from.x, to.y - from.y);
-  const along = Math.min(Math.max(token * 0.95, 0.34 * d), d / 2);
+  // קרוב למי שמסתכל, כדי שאמצע השולחן יישאר פנוי לדמויות שעומדות בין השתיים
+  const along = Math.min(token * 1.3, d / 2);
   const angle = angleBetween(from, to);
   const base = pointAt(from, angle, along);
   // מימין לכיוון המבט: הכיוון ההפוך נופל בצד השני של הקו
-  const p = pointAt(base, angle + 90, w * 0.65 + index * w * 0.85);
-  return keepInside(p, size, h / 2);
+  const p = pointAt(base, angle + 90, w * 0.7);
+  return keepInside(beside(p, w, index), size, h / 2);
 }
 
 export function viewLine(

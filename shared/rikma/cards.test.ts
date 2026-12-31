@@ -9,7 +9,12 @@ import {
   usedIds,
   viewPairs,
 } from "./cards";
-import { addRikmaFigure, goNext, newRikmaSession, updateRikmaTable } from "./session";
+import {
+  addRikmaFigure,
+  goNext,
+  newRikmaSession,
+  updateRikmaTable,
+} from "./session";
 import type { RikmaSession } from "./types";
 
 const NOW = 1000;
@@ -56,7 +61,8 @@ function allKeys(s: RikmaSession): Key[] {
   const ids = s.figures.map(f => f.id);
   const keys: Key[] = ids.map(from => ({ kind: "figure" as const, from }));
   for (const from of ids)
-    for (const to of ids) if (from !== to) keys.push({ kind: "view", from, to });
+    for (const to of ids)
+      if (from !== to) keys.push({ kind: "view", from, to });
   return keys;
 }
 
@@ -87,7 +93,11 @@ describe("rikma cards: keys and listing", () => {
     const cards = cardsOfKey(s, key);
     expect(cards.map(c => c.seq)).toEqual([1, 2]);
     expect(cards[0].cardId).not.toBe(cards[1].cardId);
-    expect(usedIds(s)).toEqual([...s.usedCardIds, s.cards[0].cardId, s.cards[1].cardId]);
+    expect(usedIds(s)).toEqual([
+      ...s.usedCardIds,
+      s.cards[0].cardId,
+      s.cards[1].cardId,
+    ]);
     const withParent: RikmaSession = { ...s, usedCardIds: ["major-00"] };
     expect(usedIds(withParent)[0]).toBe("major-00");
   });
@@ -147,8 +157,14 @@ describe("rikma cards: canDraw", () => {
   it("blocks unknown figures and same/self views", () => {
     const s = session4();
     const [a, b] = s.figures.map(f => f.id);
-    expect(canDraw(s, "figure", "p99")).toEqual({ ok: false, reason: "unknown" });
-    expect(canDraw(s, "view", a, "p99")).toEqual({ ok: false, reason: "unknown" });
+    expect(canDraw(s, "figure", "p99")).toEqual({
+      ok: false,
+      reason: "unknown",
+    });
+    expect(canDraw(s, "view", a, "p99")).toEqual({
+      ok: false,
+      reason: "unknown",
+    });
     expect(canDraw(s, "view", a, a)).toEqual({ ok: false, reason: "same" });
     expect(canDraw(s, "view", a)).toEqual({ ok: false, reason: "same" });
     expect(b).toBeTruthy();
@@ -182,13 +198,18 @@ describe("rikma cards: canDraw", () => {
     let s = session4();
     const [a, b] = s.figures.map(f => f.id);
     const placing = { ...s, step: "placing" as const };
-    expect(drawCard(placing, "figure", a, undefined, NOW, makeRng(1))).toBe(placing);
+    expect(drawCard(placing, "figure", a, undefined, NOW, makeRng(1))).toBe(
+      placing
+    );
     const closing = { ...s, step: "closing" as const };
     expect(drawCard(closing, "view", a, b, NOW, makeRng(1))).toBe(closing);
   });
 
   it("blocks when all 78 ids are used", () => {
-    const s = session4("s1", CARDS.map(c => c.id));
+    const s = session4(
+      "s1",
+      CARDS.map(c => c.id)
+    );
     expect(canDraw(s, "figure", s.figures[0].id)).toEqual({
       ok: false,
       reason: "deck",
@@ -220,7 +241,14 @@ describe("rikma cards: drawCard", () => {
     });
     expect(card.spots[b]).toBeDefined();
     expect(drawn.updatedAt).toBe(NOW + 5);
-    const figCard = drawCard(drawn, "figure", a, undefined, NOW + 6, makeRng(12));
+    const figCard = drawCard(
+      drawn,
+      "figure",
+      a,
+      undefined,
+      NOW + 6,
+      makeRng(12)
+    );
     expect(figCard.cards[1].to).toBeUndefined();
     expect(Object.keys(figCard.cards[1].spots)).toEqual([a]);
   });
