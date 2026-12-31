@@ -22,7 +22,9 @@ export async function findCurrentSession(): Promise<RikmaSession | undefined> {
   return recent[0];
 }
 
-export async function getSession(id: string): Promise<RikmaSession | undefined> {
+export async function getSession(
+  id: string
+): Promise<RikmaSession | undefined> {
   return open().sessions.get(id);
 }
 

@@ -10,7 +10,9 @@ import { getCard } from "@shared/constellation";
 import type { TableState } from "@shared/constellation/table";
 import { TableBoard } from "../constellation/TableBoard";
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+(
+  globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
+).IS_REACT_ACT_ENVIRONMENT = true;
 
 class FakeResizeObserver {
   observe() {}
@@ -19,7 +21,9 @@ class FakeResizeObserver {
 }
 
 const table: TableState = {
-  placed: [{ id: "f1", cardId: "mother", x: 0.5, y: 0.5, rotation: 0, label: "סבא" }],
+  placed: [
+    { id: "f1", cardId: "mother", x: 0.5, y: 0.5, rotation: 0, label: "סבא" },
+  ],
   waiting: [],
 };
 
@@ -35,7 +39,8 @@ let root: Root;
 let container: HTMLElement;
 
 beforeEach(() => {
-  (globalThis as { ResizeObserver?: unknown }).ResizeObserver = FakeResizeObserver;
+  (globalThis as { ResizeObserver?: unknown }).ResizeObserver =
+    FakeResizeObserver;
   Object.defineProperty(HTMLElement.prototype, "clientWidth", {
     configurable: true,
     get: () => 400,
@@ -62,7 +67,9 @@ describe("TableBoard additive props", () => {
     expect(token!.getAttribute("data-kind")).toBeNull();
     expect(token!.textContent).toContain("סבא");
     expect(token!.querySelector("i")).toBeTruthy();
-    expect(container.querySelector(".cst-board")!.textContent).not.toContain("שכבה");
+    expect(container.querySelector(".cst-board")!.textContent).not.toContain(
+      "שכבה"
+    );
   });
 
   it("figureView sets the name and kind and drops the image", () => {
@@ -82,7 +89,11 @@ describe("TableBoard additive props", () => {
   });
 
   it("overlay renders inside the board with the board measures", () => {
-    const seen: { token: number; center: unknown; draggingId: string | null }[] = [];
+    const seen: {
+      token: number;
+      center: unknown;
+      draggingId: string | null;
+    }[] = [];
     act(() =>
       root.render(
         <TableBoard
