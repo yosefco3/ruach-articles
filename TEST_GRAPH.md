@@ -1,16 +1,16 @@
 # Test Coverage Graph
 
-_נוצר אוטומטית ב: 2026-12-28 16:34_
+_נוצר אוטומטית ב: 2026-12-31 09:12_
 
 ## סיכום / Summary
 
 | מדד / Metric | ערך / Value |
 |---|---|
-| קבצי קוד / source files | 297 |
-| מכוסים / covered | 85 |
-| ללא טסט / uncovered | 212 |
+| קבצי קוד / source files | 314 |
+| מכוסים / covered | 91 |
+| ללא טסט / uncovered | 223 |
 | כיסוי / coverage | 28% →0% |
-| טסטים עוברים / passing | 975 ✅ |
+| טסטים עוברים / passing | 1035 ✅ |
 | טסטים נכשלים / failing | 0 ❌ |
 
 ## מיפוי קוד → טסטים / Source → Tests
@@ -26,6 +26,7 @@ _נוצר אוטומטית ב: 2026-12-28 16:34_
 | `(no source found for articles.chapters.test.ts)` | `server/routers/articles.chapters.test.ts` |
 | `(no source found for attachments.delete.test.ts)` | `server/db/attachments.delete.test.ts` |
 | `(no source found for auth.logout.test.ts)` | `server/auth.logout.test.ts` |
+| `(no source found for board.test.tsx)` | `client/src/pages/rikma/board.test.tsx` |
 | `(no source found for categories-newsletter.test.ts)` | `server/categories-newsletter.test.ts` |
 | `(no source found for commerce-readiness.test.ts)` | `server/commerce-readiness.test.ts` |
 | `(no source found for constellation-pages.test.tsx)` | `client/src/pages/constellation/constellation-pages.test.tsx` |
@@ -50,6 +51,7 @@ _נוצר אוטומטית ב: 2026-12-28 16:34_
 | `(no source found for oauth-config.test.ts)` | `server/oauth-config.test.ts` |
 | `(no source found for production-safety.test.ts)` | `server/production-safety.test.ts` |
 | `(no source found for resend-key.test.ts)` | `server/resend-key.test.ts` |
+| `(no source found for rikma-pages.test.tsx)` | `client/src/pages/rikma/rikma-pages.test.tsx` |
 | `(no source found for storage-delete.test.ts)` | `server/storage-delete.test.ts` |
 | `(no source found for tarot.test.ts)` | `shared/tarot/tarot.test.ts` |
 | `(no source found for tarotDb.test.ts)` | `server/tarotDb.test.ts` |
@@ -86,6 +88,7 @@ _נוצר אוטומטית ב: 2026-12-28 16:34_
 | `client/src/pages/events/format.ts` | `client/src/pages/events/format.test.ts` |
 | `client/src/pages/iching/model.ts` | `client/src/pages/iching/model.test.ts` |
 | `client/src/pages/iching/reveal.ts` | `client/src/pages/iching/reveal.test.ts` |
+| `client/src/pages/rikma/store.ts` | `client/src/pages/rikma/store.test.ts` |
 | `client/src/pages/tarot/job.ts` | `client/src/pages/tarot/job.test.ts` |
 | `client/src/pages/tarot/model.ts` | `client/src/pages/tarot/model.test.ts` |
 | `client/src/pages/tarot/reveal.ts` | `client/src/pages/tarot/reveal.test.ts` |
@@ -137,6 +140,11 @@ _נוצר אוטומטית ב: 2026-12-28 16:34_
 | `shared/legacySlugs.ts` | `shared/legacySlugs.test.ts` |
 | `shared/questionHint.ts` | `shared/questionHint.test.ts` |
 | `shared/retiredArticles.ts` | `shared/retiredArticles.test.ts` |
+| `shared/rikma/cards.ts` | `shared/rikma/cards.test.ts` |
+| `shared/rikma/layout.ts` | `shared/rikma/layout.test.ts` |
+| `shared/rikma/nested.ts` | `shared/rikma/nested.test.ts` |
+| `shared/rikma/session.ts` | `shared/rikma/session.test.ts` |
+| `shared/rikma/visibility.ts` | `shared/rikma/visibility.test.ts` |
 | `shared/tarot/draw.ts` | `shared/tarot/draw.test.ts` |
 | `shared/tarot/followup.ts` | `shared/tarot/followup.test.ts` |
 | `shared/tarot/spreads.ts` | `shared/tarot/spreads.test.ts` |
@@ -266,6 +274,8 @@ _נוצר אוטומטית ב: 2026-12-28 16:34_
 | 🟡 MEDIUM | `client/src/pages/Home.tsx` |
 | 🟡 MEDIUM | `client/src/pages/NotFound.tsx` |
 | 🟡 MEDIUM | `client/src/pages/Privacy.tsx` |
+| 🟡 MEDIUM | `client/src/pages/Rikma.tsx` |
+| 🟡 MEDIUM | `client/src/pages/RikmaSession.tsx` |
 | 🟡 MEDIUM | `client/src/pages/TarotCardPage.tsx` |
 | 🟡 MEDIUM | `client/src/pages/TarotDeckGallery.tsx` |
 | 🟡 MEDIUM | `client/src/pages/TarotGuide.tsx` |
@@ -291,6 +301,14 @@ _נוצר אוטומטית ב: 2026-12-28 16:34_
 | 🟡 MEDIUM | `client/src/pages/constellation/model.ts` |
 | 🟡 MEDIUM | `client/src/pages/constellation/sessionText.ts` |
 | 🟡 MEDIUM | `client/src/pages/constellation/useConstellationSession.ts` |
+| 🟡 MEDIUM | `client/src/pages/rikma/CardActions.tsx` |
+| 🟡 MEDIUM | `client/src/pages/rikma/CardsLayer.tsx` |
+| 🟡 MEDIUM | `client/src/pages/rikma/ClosingStep.tsx` |
+| 🟡 MEDIUM | `client/src/pages/rikma/IntentionStep.tsx` |
+| 🟡 MEDIUM | `client/src/pages/rikma/SavedStep.tsx` |
+| 🟡 MEDIUM | `client/src/pages/rikma/TarotCardSheet.tsx` |
+| 🟡 MEDIUM | `client/src/pages/rikma/text.ts` |
+| 🟡 MEDIUM | `client/src/pages/rikma/useRikmaSession.ts` |
 | 🟡 MEDIUM | `server/_core/aiProvider.ts` |
 | 🟡 MEDIUM | `server/_core/auth/session.ts` |
 | 🟡 MEDIUM | `server/_core/auth/strategies/oauth.ts` |
@@ -355,5 +373,6 @@ _נוצר אוטומטית ב: 2026-12-28 16:34_
 | ⚪ LOW | `shared/constellation/index.ts` |
 | ⚪ LOW | `shared/constellation/types.ts` |
 | ⚪ LOW | `shared/iching/index.ts` |
+| ⚪ LOW | `shared/rikma/types.ts` |
 | ⚪ LOW | `shared/tarot/index.ts` |
 | ⚪ LOW | `shared/types.ts` |
